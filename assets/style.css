@@ -48,9 +48,11 @@ details[open]>summary{margin-bottom:12px}
 .callout strong{display:block;margin-bottom:3px}
 .callout.warning{border-left-color:#c28a26}
 .callout.good{border-left-color:var(--good)}
-.equation{overflow-x:auto;background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin:12px 0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.8;white-space:pre-wrap}
+.equation,.matrix{overflow-x:auto;overflow-y:hidden;background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin:12px 0;font-family:inherit;line-height:1.65;white-space:normal;max-width:100%}
 .equation.center{text-align:center}
-.matrix{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow-x:auto;background:var(--soft);border:1px solid var(--border);padding:14px;border-radius:10px;line-height:1.55}
+.equation mjx-container[display="true"],.matrix mjx-container[display="true"]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.2em 0!important}
+mjx-container{color:var(--fg)}
+.iteration-log{overflow-x:auto;white-space:pre-wrap;background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin:12px 0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;line-height:1.65;max-width:100%}
 .diagram{border:1px solid var(--border);border-radius:12px;background:var(--soft);padding:12px;margin:14px 0;overflow-x:auto}
 .diagram svg{display:block;width:100%;height:auto;min-width:480px}
 .diagram svg text{font-family:system-ui,sans-serif;fill:var(--fg)}

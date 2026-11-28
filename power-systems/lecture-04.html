@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Week 4 · Fast-decoupled power flow | Engineering Academy</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/math.js" defer></script>
 </head>
 <body>
 <header><a href="../index.html">Engineering Academy</a><div><a href="../index.html">All subjects</a><button id="theme" type="button">Toggle theme</button></div></header>
@@ -38,33 +39,28 @@
       </section>
       <section class="panel" id="decoupled"><p class="section-kicker">2 · First simplification</p><h2>Drop the weak cross-coupling blocks</h2>
         <p>Newton–Raphson power flow uses the block Jacobian</p>
-        <div class="equation">[ ΔP ]   [ H  N ] [ Δδ ]<br>[ ΔQ ] ≈ [ J  L ] [ ΔV ]</div>
+        <div class="equation">\[\begin{bmatrix}\Delta P\\\Delta Q\end{bmatrix}\approx\begin{bmatrix}H&amp;N\\J&amp;L\end{bmatrix}\begin{bmatrix}\Delta\delta\\\Delta V\end{bmatrix}\]</div>
         <p>In the decoupled method, approximate <code>N = ∂P/∂V ≈ 0</code> and <code>J = ∂Q/∂δ ≈ 0</code>. The equations separate:</p>
-        <div class="equation">ΔP = H Δδ<br>ΔQ = L ΔV</div>
+        <div class="equation">\[\begin{aligned}\Delta P&amp;=H\Delta\delta\\\Delta Q&amp;=L\Delta V\end{aligned}\]</div>
         <p>Now the angle corrections can be solved from the active-power mismatch, and the voltage corrections from the reactive-power mismatch. The H and L blocks still depend on the current state, so this method still needs them to be evaluated during the iterations.</p>
         <span class="slide-ref">Source: slide 5</span>
       </section>
       <section class="panel" id="fast"><p class="section-kicker">3 · Second simplification</p><h2>Fast decoupled: approximate and freeze B matrices</h2>
         <p>For a typical transmission network with <code>X ≫ R</code>, the lecture applies further approximations: voltage magnitudes are close to 1 pu, angle differences are small, and conductance terms are small compared with susceptance terms. Under these assumptions, the H and L entries are dominated by the imaginary parts of Ybus; the lecture simplifies them to forms proportional to <code>−VᵢBᵢₖ</code>. The voltage factors can then be divided out of the mismatch equations, leaving reduced susceptance matrices.</p>
         <p>In the lecture's approximation, the off-diagonal entries are simplified to <code>Hᵢₖ ≈ −VᵢVₖBᵢₖ</code> and <code>Lᵢₖ ≈ −VᵢBᵢₖ</code> for <code>i ≠ k</code>; the diagonal terms are similarly dominated by the self-susceptance terms. This is why the reduced matrices depend mainly on network susceptances rather than the changing state estimate.</p><p>The resulting equations are written</p>
-        <div class="equation center">Δδ = −[B′]⁻¹ (ΔP / |V|)<br>ΔV = −[B″]⁻¹ (ΔQ / |V|)</div>
+        <div class="equation center">\[\begin{aligned}\Delta\delta&amp;=-[\mathbf{B}']^{-1}\left(\frac{\Delta P}{|V|}\right)\\\Delta V&amp;=-[\mathbf{B}'']^{-1}\left(\frac{\Delta Q}{|V|}\right)\end{aligned}\]</div>
         <p><code>B′</code> and <code>B″</code> are reduced susceptance matrices derived from the imaginary part of the bus-admittance matrix. Their bus ordering depends on which buses contribute angle and voltage unknowns. Once formed, these approximate matrices are <strong>kept constant between iterations</strong>.</p>
         <div class="callout good"><strong>What changes each iteration?</strong>Recalculate the active and reactive power mismatches using the newest voltage estimates, divide by the relevant voltage magnitudes, solve the two fixed linear systems, then update angles and voltage magnitudes.</div>
         <span class="slide-ref">Source: slides 6–7</span>
       </section>
       <section class="panel" id="example"><p class="section-kicker">4 · Worked example</p><h2>Three-bus fast-decoupled system</h2>
         <p>The lecture's example uses bus 1 as slack, bus 2 as PQ and bus 3 as PV. The branch reactances are <code>j0.4</code> between buses 1–2, <code>j0.2</code> between 1–3 and <code>j0.25</code> between 2–3. Thus the Ybus matrix is</p>
-        <div class="matrix">Ybus = j [ −7.5   2.5    5
-          2.5  −6.5    4
-            5     4   −9 ]</div>
+        <div class="matrix">\[\mathbf{Y}_{\mathrm{bus}}=j\begin{bmatrix}-7.5&amp;2.5&amp;5\\2.5&amp;-6.5&amp;4\\5&amp;4&amp;-9\end{bmatrix}\]</div>
         <p>Specified values: <code>V₁ = 1.04∠0°</code>, <code>P₂ = −1.0</code>, <code>Q₂ = −0.8</code>, <code>P₃ = 1.0</code>, <code>V₃ = 1.005</code>. The unknown states are <code>δ₂, δ₃, V₂</code>.</p>
         <p>The reduced matrices used by the lecture are</p>
-        <div class="matrix">B′  = [ −6.5    4
-         4    −9 ]
-
-B″ = [ −6.5 ]</div>
+        <div class="matrix">\[\mathbf{B}'=\begin{bmatrix}-6.5&amp;4\\4&amp;-9\end{bmatrix},\qquad \mathbf{B}''=\begin{bmatrix}-6.5\end{bmatrix}\]</div>
         <p>At the flat start <code>δ₂ = δ₃ = 0</code> and <code>V₂ = 1.0 pu</code>, the mismatches are <code>ΔP₂ = −1.0</code>, <code>ΔP₃ = 1.0</code>, <code>ΔQ₂ = −0.68</code>. Applying the fast-decoupled equations gives</p>
-        <div class="equation">[Δδ₂, Δδ₃]ᵀ = −[B′]⁻¹ [−1.0/1.0, 1.0/1.005]ᵀ<br>≈ [−0.1181, 0.0581]ᵀ rad<br><br>ΔV₂ = −[−6.5]⁻¹(−0.68/1.0) ≈ −0.1046 pu</div>
+        <div class="equation">\[\begin{aligned}\begin{bmatrix}\Delta\delta_2\\\Delta\delta_3\end{bmatrix}&amp;=-[\mathbf{B}']^{-1}\begin{bmatrix}-1.0/1.0\\1.0/1.005\end{bmatrix}\\&amp;\approx\begin{bmatrix}-0.1181\\0.0581\end{bmatrix}\ \mathrm{rad}\\\Delta V_2&amp;=-[-6.5]^{-1}\left(\frac{-0.68}{1.0}\right)\approx-0.1046\ \mathrm{pu}\end{aligned}\]</div>
         <p>So the first updated state is approximately <code>δ₂¹ = −0.1181 rad</code>, <code>δ₃¹ = 0.0581 rad</code>, <code>V₂¹ = 0.8954 pu</code>. The lecture prints 0.8959 pu; the exact scalar division gives 0.8954 pu. The simulator below uses the evaluated value.</p>
         <div class="callout warning"><strong>Cross-check against slide 13</strong>The second-iteration voltage correction must use the new reactive-power mismatch and the current <code>V₂</code>. The slide appears to carry over the first-iteration <code>−0.68/1.0</code> term, repeating the previous correction. Using the displayed second-iteration mismatch <code>ΔQ₂ = −0.1583</code> and <code>V₂ = 0.8959</code> gives <code>ΔV₂ ≈ −0.0272 pu</code>, not −0.1046 pu. The second-iteration angle corrections also need to be recomputed from the displayed mismatch vector and B′.</div>
         <span class="slide-ref">Source: slides 8–14</span>
@@ -85,7 +81,7 @@ B″ = [ −6.5 ]</div>
             <div class="output"><small>ΔQ₂</small><strong id="fd-q2">−0.68000 pu</strong></div>
             <div class="output"><small>Maximum mismatch</small><strong id="fd-max">1.00000 pu</strong></div>
           </div>
-          <div class="equation" id="fd-log" aria-live="polite">Initial state: δ₂ = 0, δ₃ = 0, V₂ = 1 pu. Press “Next iteration”.</div>
+          <div class="iteration-log" id="fd-log" aria-live="polite">Initial state: δ₂ = 0, δ₃ = 0, V₂ = 1 pu. Press “Next iteration”.</div>
           <p id="fd-status" class="muted" aria-live="polite">The matrices B′ and B″ remain fixed. Only the mismatch vector and voltage divisors are updated.</p>
         </div>
       </section>
@@ -138,16 +134,16 @@ B″ = [ −6.5 ]</div>
       <section class="panel" id="exam"><p class="section-kicker">Exam-style practice</p><h2>Calculate one fast-decoupled correction</h2>
         <p>Use <code>B′ = [−6.5  4; 4  −9]</code>, <code>ΔP = [−1.0, 1.0] pu</code> and voltage magnitudes <code>[1.0, 1.005] pu</code>. Calculate <code>Δδ</code> using the lecture's formula.</p>
         <details><summary>Reveal the solution</summary>
-          <div class="equation">Δδ = −[B′]⁻¹(ΔP/|V|)<br>ΔP/|V| = [−1.0, 1.0/1.005]ᵀ<br>Δδ ≈ [−0.1181, 0.0581]ᵀ rad</div>
+          <div class="equation">\[\begin{aligned}\Delta\delta&amp;=-[\mathbf{B}']^{-1}\left(\frac{\Delta P}{|V|}\right)\\\frac{\Delta P}{|V|}&amp;=\begin{bmatrix}-1.0\\1.0/1.005\end{bmatrix}\\\Delta\delta&amp;\approx\begin{bmatrix}-0.1181\\0.0581\end{bmatrix}\ \mathrm{rad}\end{aligned}\]</div>
           <p>Show the voltage division first, then the inverse or linear-system solution. Keep the bus ordering consistent between the mismatch vector and B′.</p>
         </details>
       </section>
       <section class="panel" id="formula"><p class="section-kicker">Revision</p><h2>Formula sheet & common mistakes</h2>
         <div class="formula-grid">
-          <div class="formula"><strong>Decoupled system</strong><code>ΔP = HΔδ</code><br><code>ΔQ = LΔV</code></div>
-          <div class="formula"><strong>Fast angle update</strong><code>Δδ = −[B′]⁻¹(ΔP/|V|)</code></div>
-          <div class="formula"><strong>Fast voltage update</strong><code>ΔV = −[B″]⁻¹(ΔQ/|V|)</code></div>
-          <div class="formula"><strong>Fixed matrices</strong><code>B′, B″ = constant</code><br>Approximate matrices are reused each iteration.</div>
+          <div class="formula"><strong>Decoupled system</strong>\(\Delta P=H\Delta\delta\)<br>\(\Delta Q=L\Delta V\)</div>
+          <div class="formula"><strong>Fast angle update</strong>\(\Delta\delta=-[\mathbf{B}']^{-1}(\Delta P/|V|)\)</div>
+          <div class="formula"><strong>Fast voltage update</strong>\(\Delta V=-[\mathbf{B}'']^{-1}(\Delta Q/|V|)\)</div>
+          <div class="formula"><strong>Fixed matrices</strong>\(\mathbf{B}',\ \mathbf{B}''=\text{constant}\)<br>Approximate matrices are reused each iteration.</div>
         </div>
         <h3>Common mistakes</h3><ul class="mistakes">
           <li>Assuming the mismatch vector remains unchanged because B′ and B″ are fixed.</li>

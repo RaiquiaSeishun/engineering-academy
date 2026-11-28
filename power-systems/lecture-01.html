@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Week 1 · Power-system fundamentals & per-unit | Engineering Academy</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/math.js" defer></script>
 </head>
 <body>
 <header>
@@ -61,7 +62,7 @@
         <div class="callout"><strong>Why transmit at high voltage?</strong>For a given transferred power, a higher voltage means lower current. Since line losses are proportional to <code>I²R</code>, reducing current reduces resistive losses and voltage drop for the same conductor resistance.</div>
         <h3>Power balance is an operating constraint</h3>
         <p>At system level, generation must cover demand plus losses:</p>
-        <div class="equation center">P<sub>generation</sub> = P<sub>demand</sub> + P<sub>losses</sub></div>
+        <div class="equation center">\[P_{\mathrm{generation}}=P_{\mathrm{demand}}+P_{\mathrm{losses}}\]</div>
         <p>Demand changes throughout the day, so generation must track it. A sustained generation surplus tends to push frequency upward; a sustained deficit tends to pull frequency downward. This is one reason power-flow and stability studies matter.</p>
         <span class="slide-ref">Source: slides 14–16, 23–25, 28–30</span>
       </section>
@@ -69,12 +70,12 @@
       <section class="panel" id="complex">
         <p class="section-kicker">2 · Power quantities</p><h2>Complex power: why are P and Q different?</h2>
         <p>In sinusoidal steady state, voltage and current are phasors. Let</p>
-        <div class="equation center">V = |V|∠α &nbsp;&nbsp;&nbsp; I = |I|∠β</div>
+        <div class="equation center">\[V=|V|\angle\alpha,\qquad I=|I|\angle\beta\]</div>
         <p>Complex power uses the <strong>conjugate</strong> of current:</p>
         <ol class="step-list">
-          <li><strong>Start with the definition.</strong><div class="equation">S = V I* = |V|∠α × |I|∠(−β)</div></li>
-          <li><strong>Combine magnitudes and angles.</strong><div class="equation">S = |V||I|∠(α − β) = |V||I|(cos φ + j sin φ)</div></li>
-          <li><strong>Separate real and imaginary parts.</strong><div class="equation">S = P + jQ<br>P = |V||I| cos φ &nbsp;&nbsp; Q = |V||I| sin φ</div></li>
+          <li><strong>Start with the definition.</strong><div class="equation">\[S=VI^*=|V|\angle\alpha\,|I|\angle(-\beta)\]</div></li>
+          <li><strong>Combine magnitudes and angles.</strong><div class="equation">\[S=|V||I|\angle(\alpha-\beta)=|V||I|(\cos\phi+j\sin\phi)\]</div></li>
+          <li><strong>Separate real and imaginary parts.</strong><div class="equation">\[\begin{aligned}S&amp;=P+jQ\\P&amp;=|V||I|\cos\phi\\Q&amp;=|V||I|\sin\phi\end{aligned}\]</div></li>
         </ol>
         <div class="cols-3">
           <div class="stat"><strong>P · W</strong><span>Active power: average rate of energy transfer to useful work and losses.</span></div>
@@ -100,17 +101,17 @@
       <section class="panel" id="per-unit">
         <p class="section-kicker">4 · Normalising quantities</p><h2>What does per-unit actually mean?</h2>
         <p>Per-unit expresses a quantity as a fraction of a chosen base quantity with the same dimensions:</p>
-        <div class="equation center">quantity<sub>pu</sub> = quantity<sub>actual</sub> / quantity<sub>base</sub></div>
+        <div class="equation center">\[\text{quantity}_{\mathrm{pu}}=\frac{\text{quantity}_{\mathrm{actual}}}{\text{quantity}_{\mathrm{base}}}\]</div>
         <p>It is a normalised scale, not a new physical unit. For example, 1.05 pu voltage means the actual voltage is 5% above the selected voltage base.</p>
         <h3>Choose bases consistently</h3>
         <p>For a single-phase system:</p>
-        <div class="equation">I<sub>base</sub> = S<sub>base</sub> / V<sub>base</sub><br>Z<sub>base</sub> = V<sub>base</sub>² / S<sub>base</sub></div>
+        <div class="equation">\[\begin{aligned}I_{\mathrm{base}}&amp;=\frac{S_{\mathrm{base}}}{V_{\mathrm{base}}}\\Z_{\mathrm{base}}&amp;=\frac{V_{\mathrm{base}}^2}{S_{\mathrm{base}}}\end{aligned}\]</div>
         <p>For a three-phase system, use total three-phase apparent-power base and line-to-line voltage base:</p>
-        <div class="equation">I<sub>base</sub> = S<sub>base,3φ</sub> / (√3 V<sub>base,LL</sub>)<br>Z<sub>base</sub> = V<sub>base,LL</sub>² / S<sub>base,3φ</sub></div>
+        <div class="equation">\[\begin{aligned}I_{\mathrm{base}}&amp;=\frac{S_{\mathrm{base},3\phi}}{\sqrt{3}\,V_{\mathrm{base},LL}}\\Z_{\mathrm{base}}&amp;=\frac{V_{\mathrm{base},LL}^2}{S_{\mathrm{base},3\phi}}\end{aligned}\]</div>
         <p>The same three-phase per-unit value is obtained using the equivalent per-phase bases, provided the bases are converted consistently. The lecture's example shows 0.90 pu in both representations.</p>
         <h3>Changing the base</h3>
         <p>Actual impedance does not change when the chosen base changes. Only its numerical per-unit representation changes:</p>
-        <div class="equation center">Z<sub>pu,new</sub> = Z<sub>pu,old</sub> × (S<sub>new</sub>/S<sub>old</sub>) × (V<sub>old</sub>/V<sub>new</sub>)²</div>
+        <div class="equation center">\[Z_{\mathrm{pu,new}}=Z_{\mathrm{pu,old}}\left(\frac{S_{\mathrm{new}}}{S_{\mathrm{old}}}\right)\left(\frac{V_{\mathrm{old}}}{V_{\mathrm{new}}}\right)^2\]</div>
         <div class="callout"><strong>Voltage-base rule across transformers</strong>Choose a power base for the system, choose one voltage base at a point, then propagate the other voltage bases using transformer turns ratios. Voltage bases on opposite sides of a transformer are not independent choices.</div>
         <span class="slide-ref">Source: slides 48–53</span>
       </section>
@@ -118,7 +119,7 @@
       <section class="panel" id="transformer">
         <p class="section-kicker">5 · Transformer impedance</p><h2>Referred impedance is an equivalent representation</h2>
         <p>A transformer's winding resistance and leakage reactance are physical effects. In the equivalent circuit, an impedance can be referred to either winding. If the voltage ratio is <code>a = V<sub>HV</sub>/V<sub>LV</sub></code>, then</p>
-        <div class="equation center">Z<sub>HV</sub> = a² Z<sub>LV</sub> &nbsp;&nbsp; and &nbsp;&nbsp; Z<sub>LV</sub> = Z<sub>HV</sub>/a²</div>
+        <div class="equation center">\[Z_{\mathrm{HV}}=a^2Z_{\mathrm{LV}},\qquad Z_{\mathrm{LV}}=\frac{Z_{\mathrm{HV}}}{a^2}\]</div>
         <p>This is not a physical resistor or inductor moving through the transformer. It is the impedance that would produce the same terminal voltage-current relationship when viewed from the other side.</p>
         <p>With a common power base and voltage bases that follow the transformer ratio, the transformer's per-unit impedance is the same on either side. This is one of the main reasons per-unit is useful in multi-voltage networks.</p>
         <span class="slide-ref">Source: slides 55–57</span>
@@ -176,9 +177,9 @@
         <p>A single-phase transformer is rated 110/440 V, 2.5 kVA. Its leakage reactance referred to the low-voltage side is 0.06 Ω. Find the per-unit reactance.</p>
         <details class="worked"><summary>Reveal the complete solution</summary>
           <ol class="step-list">
-            <li><strong>Find the low-side base impedance.</strong><div class="equation">Z<sub>base,LV</sub> = V<sub>base,LV</sub>² / S<sub>base</sub><br>= 110² / 2500 = 4.84 Ω</div></li>
-            <li><strong>Divide actual impedance by base impedance.</strong><div class="equation">X<sub>pu</sub> = 0.06 / 4.84 = 0.0123967 ≈ 0.0124 pu</div></li>
-            <li><strong>Check from the high-voltage side.</strong><div class="equation">X<sub>HV</sub> = 0.06 × (440/110)² = 0.96 Ω<br>Z<sub>base,HV</sub> = 440² / 2500 = 77.44 Ω<br>X<sub>pu,HV</sub> = 0.96 / 77.44 = 0.0123967 ≈ 0.0124 pu</div></li>
+            <li><strong>Find the low-side base impedance.</strong><div class="equation">\[\begin{aligned}Z_{\mathrm{base,LV}}&amp;=\frac{V_{\mathrm{base,LV}}^2}{S_{\mathrm{base}}}\\&amp;=\frac{110^2}{2500}=4.84\ \Omega\end{aligned}\]</div></li>
+            <li><strong>Divide actual impedance by base impedance.</strong><div class="equation">\[X_{\mathrm{pu}}=\frac{0.06}{4.84}=0.0123967\approx0.0124\ \mathrm{pu}\]</div></li>
+            <li><strong>Check from the high-voltage side.</strong><div class="equation">\[\begin{aligned}X_{\mathrm{HV}}&amp;=0.06\left(\frac{440}{110}\right)^2=0.96\ \Omega\\Z_{\mathrm{base,HV}}&amp;=\frac{440^2}{2500}=77.44\ \Omega\\X_{\mathrm{pu,HV}}&amp;=\frac{0.96}{77.44}=0.0123967\approx0.0124\ \mathrm{pu}\end{aligned}\]</div></li>
           </ol>
           <div class="callout good"><strong>Check passes</strong>The ohmic value changes from 0.06 Ω to 0.96 Ω, but the per-unit value is unchanged because the base impedance changes by the same squared voltage ratio.</div>
         </details>
@@ -222,7 +223,7 @@
         <p class="section-kicker">Exam-style practice</p><h2>Try this without looking at the solution</h2>
         <p>A balanced three-phase load is supplied at 415 V line-to-line, draws 18 A line current and operates at 0.8 lagging power factor. Determine its apparent, active and reactive power.</p>
         <details><summary>Reveal marking-style solution</summary>
-          <div class="equation">S = √3 × 415 × 18 = 12,938.4 VA ≈ 12.94 kVA<br>P = S × 0.8 = 10.35 kW<br>Q = S × √(1 − 0.8²) = 7.76 kVAr</div>
+          <div class="equation">\[\begin{aligned}S&amp;=\sqrt{3}(415)(18)=12\,938.4\ \mathrm{VA}\approx12.94\ \mathrm{kVA}\\P&amp;=S(0.8)=10.35\ \mathrm{kW}\\Q&amp;=S\sqrt{1-0.8^2}=7.76\ \mathrm{kVAr}\end{aligned}\]</div>
           <p><strong>Checks:</strong> all powers are positive for the stated lagging load convention; units are VA, W and var respectively.</p>
         </details>
         <p>Then explain in one sentence why a transmission line benefits from raising voltage while transferring the same apparent power.</p>
@@ -232,12 +233,12 @@
       <section class="panel" id="formula">
         <p class="section-kicker">Revision</p><h2>Formula sheet & common mistakes</h2>
         <div class="formula-grid">
-          <div class="formula"><strong>Complex power</strong><code>S = VI* = P + jQ</code><br><code>P = VI cos φ</code><br><code>Q = VI sin φ</code></div>
-          <div class="formula"><strong>Balanced 3-phase</strong><code>S = √3 Vline Iline</code><br><code>P = √3 Vline Iline cos φ</code></div>
-          <div class="formula"><strong>Per-unit</strong><code>qpu = qactual / qbase</code><br><code>Zbase = Vbase² / Sbase</code></div>
-          <div class="formula"><strong>Transformer referral</strong><code>Z₂ = (V₂/V₁)² Z₁</code><br>When referring from side 1 to side 2.</div>
-          <div class="formula"><strong>Change of base</strong><code>Zpu,new = Zpu,old (Snew/Sold)(Vold/Vnew)²</code></div>
-          <div class="formula"><strong>Base current</strong><code>Ibase = Sbase/Vbase</code> (1φ)<br><code>Ibase = Sbase/(√3 VLL)</code> (3φ)</div>
+          <div class="formula"><strong>Complex power</strong>\(S=VI^*=P+jQ\)<br>\(P=VI\cos\phi\)<br>\(Q=VI\sin\phi\)</div>
+          <div class="formula"><strong>Balanced 3-phase</strong>\(S=\sqrt{3}V_{LL}I_L\)<br>\(P=\sqrt{3}V_{LL}I_L\cos\phi\)</div>
+          <div class="formula"><strong>Per-unit</strong>\(q_{\mathrm{pu}}=q_{\mathrm{actual}}/q_{\mathrm{base}}\)<br>\(Z_{\mathrm{base}}=V_{\mathrm{base}}^2/S_{\mathrm{base}}\)</div>
+          <div class="formula"><strong>Transformer referral</strong>\(Z_2=(V_2/V_1)^2Z_1\)<br>When referring from side 1 to side 2.</div>
+          <div class="formula"><strong>Change of base</strong>\(Z_{\mathrm{pu,new}}=Z_{\mathrm{pu,old}}(S_{\mathrm{new}}/S_{\mathrm{old}})(V_{\mathrm{old}}/V_{\mathrm{new}})^2\)</div>
+          <div class="formula"><strong>Base current</strong>\(I_{\mathrm{base}}=S_{\mathrm{base}}/V_{\mathrm{base}}\) (1φ)<br>\(I_{\mathrm{base}}=S_{\mathrm{base}}/(\sqrt{3}V_{LL})\) (3φ)</div>
         </div>
         <h3>Common mistakes to avoid</h3>
         <ul class="mistakes">

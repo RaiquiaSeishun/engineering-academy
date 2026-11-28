@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Week 3 · Newton–Raphson power flow | Engineering Academy</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/math.js" defer></script>
 </head>
 <body>
 <header><a href="../index.html">Engineering Academy</a><div><a href="../index.html">All subjects</a><button id="theme" type="button">Toggle theme</button></div></header>
@@ -25,56 +26,56 @@
       </section>
       <section class="panel" id="idea"><p class="section-kicker">1 · The core idea</p><h2>Use the tangent to improve the estimate</h2>
         <p>Suppose we want a root of a nonlinear function <code>f(x) = 0</code>. We do not know the root, so start with an estimate <code>x₀</code>. Near that estimate, a first-order Taylor expansion gives</p>
-        <div class="equation">f(x₀ + Δx₀) ≈ f(x₀) + f′(x₀)Δx₀</div>
+        <div class="equation">\[f(x_0+\Delta x_0)\approx f(x_0)+f'(x_0)\Delta x_0\]</div>
         <p>At the root, the function should be zero. Set the linear approximation to zero and solve for the correction:</p>
-        <div class="equation center">Δx₀ = −f(x₀)/f′(x₀) &nbsp;&nbsp; and &nbsp;&nbsp; x₁ = x₀ + Δx₀</div>
+        <div class="equation center">\[\Delta x_0=-\frac{f(x_0)}{f'(x_0)},\qquad x_1=x_0+\Delta x_0\]</div>
         <p>Then repeat around the new estimate. The first correction is approximate because higher-order Taylor terms were neglected. Re-evaluating the original function and derivative at each new estimate is what makes the sequence converge toward the root.</p>
         <div class="callout"><strong>Geometric intuition</strong>At the current estimate, draw the tangent to the curve. The tangent's intersection with the x-axis gives the next estimate. A better local tangent usually gives a better root estimate.</div>
         <span class="slide-ref">Source: slides 2–10</span>
       </section>
       <section class="panel" id="multiple"><p class="section-kicker">2 · From one variable to many</p><h2>Why a Jacobian matrix appears</h2>
         <p>For two nonlinear equations in two unknowns, collect the functions into a vector:</p>
-        <div class="equation">F(x,y) = [ f(x,y)  g(x,y) ]ᵀ</div>
+        <div class="equation">\[\mathbf{F}(x,y)=\begin{bmatrix}f(x,y)\\g(x,y)\end{bmatrix}\]</div>
         <p>A first-order Taylor expansion around the current estimate gives the matrix equation</p>
-        <div class="equation">F(xᵏ + Δx, yᵏ + Δy) ≈ F(xᵏ,yᵏ) + Jᵏ [Δx, Δy]ᵀ</div>
+        <div class="equation">\[\mathbf{F}(\mathbf{z}^{(k)}+\Delta\mathbf{z}^{(k)})\approx\mathbf{F}(\mathbf{z}^{(k)})+\mathbf{J}^{(k)}\Delta\mathbf{z}^{(k)}\]</div>
         <p>The Jacobian contains the partial derivatives:</p>
-        <div class="equation">J = [ ∂f/∂x   ∂f/∂y<br>      ∂g/∂x   ∂g/∂y ]</div>
+        <div class="equation">\[\mathbf{J}=\begin{bmatrix}\dfrac{\partial f}{\partial x}&amp;\dfrac{\partial f}{\partial y}\\[5pt]\dfrac{\partial g}{\partial x}&amp;\dfrac{\partial g}{\partial y}\end{bmatrix}\]</div>
         <p>Set the linearised functions to zero:</p>
-        <div class="equation center">Jᵏ Δzᵏ = −F(zᵏ) &nbsp;&nbsp; ⇒ &nbsp;&nbsp; zᵏ⁺¹ = zᵏ + Δzᵏ</div>
+        <div class="equation center">\[\mathbf{J}^{(k)}\Delta\mathbf{z}^{(k)}=-\mathbf{F}(\mathbf{z}^{(k)}),\qquad \mathbf{z}^{(k+1)}=\mathbf{z}^{(k)}+\Delta\mathbf{z}^{(k)}\]</div>
         <p>In practice, solve the linear system rather than explicitly calculating a matrix inverse. For small hand calculations the inverse formula may be shown, but a numerical solver is generally more stable for larger matrices.</p>
         <span class="slide-ref">Source: slides 11–19</span>
       </section>
       <section class="panel" id="powerflow"><p class="section-kicker">3 · Apply it to power flow</p><h2>The power-flow Jacobian</h2>
         <p>From Week 2, the state variables are the unknown bus voltage angles and the voltage magnitudes at PQ buses. At each iteration, compare specified and calculated power injections:</p>
-        <div class="equation">ΔP = Pspecified − Pcalculated<br>ΔQ = Qspecified − Qcalculated</div>
+        <div class="equation">\[\begin{aligned}\Delta P&amp;=P_{\mathrm{specified}}-P_{\mathrm{calculated}}\\\Delta Q&amp;=Q_{\mathrm{specified}}-Q_{\mathrm{calculated}}\end{aligned}\]</div>
         <p>The first-order correction equation is commonly arranged as</p>
-        <div class="equation">[ ΔP ]   [ H  N ] [ Δδ ]<br>[ ΔQ ] ≈ [ J  L ] [ ΔV ]</div>
+        <div class="equation">\[\begin{bmatrix}\Delta P\\\Delta Q\end{bmatrix}\approx\begin{bmatrix}H&amp;N\\J&amp;L\end{bmatrix}\begin{bmatrix}\Delta\delta\\\Delta V\end{bmatrix}\]</div>
         <div class="cols-2">
           <div class="stat"><strong>H = ∂P/∂δ</strong><span>How active-power equations respond to angle changes.</span></div>
           <div class="stat"><strong>N = ∂P/∂V</strong><span>How active-power equations respond to voltage-magnitude changes.</span></div>
           <div class="stat"><strong>J = ∂Q/∂δ</strong><span>How reactive-power equations respond to angle changes.</span></div>
           <div class="stat"><strong>L = ∂Q/∂V</strong><span>How reactive-power equations respond to voltage-magnitude changes.</span></div>
         </div>
-        <details><summary>Open the Jacobian element shortcuts</summary><p>For <code>i ≠ k</code>, the lecture's shortcuts are:</p><div class="equation">Hᵢₖ = VᵢVₖ(Gᵢₖ sinθᵢₖ − Bᵢₖ cosθᵢₖ)<br>Nᵢₖ = Vᵢ(Gᵢₖ cosθᵢₖ + Bᵢₖ sinθᵢₖ)<br>Jᵢₖ = −VᵢVₖ(Gᵢₖ cosθᵢₖ + Bᵢₖ sinθᵢₖ)<br>Lᵢₖ = Vᵢ(Gᵢₖ sinθᵢₖ − Bᵢₖ cosθᵢₖ)</div><p>The diagonal entries are obtained by differentiating the bus's own power equation with respect to its own angle or voltage. In particular, the Hᵢᵢ and Jᵢᵢ expressions sum over the buses connected to i; Nᵢᵢ and Lᵢᵢ also contain the self-admittance terms.</p></details><p>The matrix is evaluated at the current estimate. The correction updates the state; then the power equations and Jacobian are evaluated again at the new state. In a conventional Newton–Raphson solution, the Jacobian is therefore <strong>recalculated at every iteration</strong>.</p>
+        <details><summary>Open the Jacobian element shortcuts</summary><p>For <code>i ≠ k</code>, the lecture's shortcuts are:</p><div class="equation">\[\begin{aligned}H_{ik}&amp;=V_iV_k(G_{ik}\sin\theta_{ik}-B_{ik}\cos\theta_{ik})\\N_{ik}&amp;=V_i(G_{ik}\cos\theta_{ik}+B_{ik}\sin\theta_{ik})\\J_{ik}&amp;=-V_iV_k(G_{ik}\cos\theta_{ik}+B_{ik}\sin\theta_{ik})\\L_{ik}&amp;=V_i(G_{ik}\sin\theta_{ik}-B_{ik}\cos\theta_{ik})\end{aligned}\]</div><p>The diagonal entries are obtained by differentiating the bus's own power equation with respect to its own angle or voltage. In particular, the Hᵢᵢ and Jᵢᵢ expressions sum over the buses connected to i; Nᵢᵢ and Lᵢᵢ also contain the self-admittance terms.</p></details><p>The matrix is evaluated at the current estimate. The correction updates the state; then the power equations and Jacobian are evaluated again at the new state. In a conventional Newton–Raphson solution, the Jacobian is therefore <strong>recalculated at every iteration</strong>.</p>
         <div class="callout warning"><strong>Sign convention</strong>Some derivations define residual functions as calculated minus specified, then write <code>JΔx = −F</code>. The lecture's power mismatch is specified minus calculated, so it writes the correction with that mismatch on the right-hand side. Keep one convention consistently; do not switch signs halfway through.</div>
         <span class="slide-ref">Source: slides 20–37</span>
       </section>
       <section class="panel" id="two-bus"><p class="section-kicker">4 · Worked example</p><h2>Two-bus Newton–Raphson problem</h2>
         <p>The lecture's two-bus system has a slack bus with <code>V₁ = 1∠0° pu</code>, a line impedance <code>Z = j0.1 pu</code>, and a PQ bus with <code>P₂ = −0.5 pu</code> and <code>Q₂ = −0.5 pu</code>. The unknowns are <code>V₂</code> and <code>δ₂</code>.</p>
         <p>The line admittance is <code>y = 1/(j0.1) = −j10</code>. Using the power equations gives</p>
-        <div class="equation">P₂ = 10V₂ sin δ₂<br>Q₂ = −10V₂ cos δ₂ + 10V₂²</div>
+        <div class="equation">\[\begin{aligned}P_2&amp;=10V_2\sin\delta_2\\Q_2&amp;=-10V_2\cos\delta_2+10V_2^2\end{aligned}\]</div>
         <p>Define residual functions as calculated minus specified:</p>
-        <div class="equation">F<sub>P</sub>(δ,V) = 10V sin δ + 0.5<br>F<sub>Q</sub>(δ,V) = −10V cos δ + 10V² + 0.5</div>
+        <div class="equation">\[\begin{aligned}F_P(\delta,V)&amp;=10V\sin\delta+0.5\\F_Q(\delta,V)&amp;=-10V\cos\delta+10V^2+0.5\end{aligned}\]</div>
         <p>The Jacobian is</p>
-        <div class="equation">J = [ 10V cos δ       10 sin δ<br>      10V sin δ   −10 cos δ + 20V ]</div>
+        <div class="equation">\[\mathbf{J}=\begin{bmatrix}10V\cos\delta&amp;10\sin\delta\\10V\sin\delta&amp;-10\cos\delta+20V\end{bmatrix}\]</div>
         <p>At the flat start <code>δ⁰ = 0 rad</code>, <code>V⁰ = 1 pu</code>, both residuals are 0.5 and the Jacobian is diagonal:</p>
-        <div class="equation">J⁰ = [10  0<br>     0  10] &nbsp;&nbsp; ⇒ &nbsp;&nbsp; [Δδ⁰, ΔV⁰]ᵀ = [−0.05, −0.05]ᵀ</div>
+        <div class="equation">\[\mathbf{J}^{(0)}=\begin{bmatrix}10&amp;0\\0&amp;10\end{bmatrix},\qquad\begin{bmatrix}\Delta\delta^{(0)}\\\Delta V^{(0)}\end{bmatrix}=\begin{bmatrix}-0.05\\-0.05\end{bmatrix}\]</div>
         <p>Thus the first updated estimate is <code>δ¹ = −0.05 rad</code> and <code>V¹ = 0.95 pu</code>. Notice the angle is in radians when used in derivatives.</p>
         <details class="worked"><summary>Reveal the second iteration</summary>
           <p>At <code>δ¹ = −0.05 rad</code> and <code>V¹ = 0.95 pu</code>:</p>
-          <div class="equation">F<sub>P</sub> = 10(0.95)sin(−0.05) + 0.5 ≈ 0.02520<br>F<sub>Q</sub> = −10(0.95)cos(−0.05) + 10(0.95)² + 0.5 ≈ 0.03687</div>
+          <div class="equation">\[\begin{aligned}F_P&amp;=10(0.95)\sin(-0.05)+0.5\approx0.02520\\F_Q&amp;=-10(0.95)\cos(-0.05)+10(0.95)^2+0.5\approx0.03687\end{aligned}\]</div>
           <p>The updated Jacobian is approximately</p>
-          <div class="equation">J¹ ≈ [ 9.4881  −0.4998<br>       −0.4748  9.0125 ]</div>
+          <div class="equation">\[\mathbf{J}^{(1)}\approx\begin{bmatrix}9.4881&amp;-0.4998\\-0.4748&amp;9.0125\end{bmatrix}\]</div>
           <p>Solving <code>J¹Δz¹ = −F¹</code> gives <code>Δδ¹ ≈ −0.00288 rad</code> and <code>ΔV¹ ≈ −0.00425 pu</code>. The next estimate is therefore <code>δ² ≈ −0.05288 rad</code>, <code>V² ≈ 0.94575 pu</code>. The residuals are now much smaller.</p>
         </details>
         <span class="slide-ref">Source: slides 20–31</span>
@@ -93,25 +94,21 @@
             <div class="output"><small>Voltage V</small><strong id="nr-v">1.00000 pu</strong></div>
             <div class="output"><small>Maximum residual</small><strong id="nr-res">0.50000 pu</strong></div>
           </div>
-          <div class="equation" id="nr-log" aria-live="polite">Flat start: δ = 0 rad, V = 1 pu. Press “Next iteration” to calculate the first correction.</div>
+          <div class="iteration-log" id="nr-log" aria-live="polite">Flat start: δ = 0 rad, V = 1 pu. Press “Next iteration” to calculate the first correction.</div>
           <p class="muted" id="nr-status" aria-live="polite">The stopping test uses the maximum absolute power residual and a tolerance of 0.00001 pu.</p>
         </div>
       </section>
       <section class="panel" id="three-bus"><p class="section-kicker">5 · Three-bus first iteration</p><h2>Build and solve the 3 × 3 Jacobian</h2>
         <p>The later worked example uses line impedances <code>Z12 = 0.02 + j0.04</code>, <code>Z13 = 0.01 + j0.03</code> and <code>Z23 = 0.0125 + j0.025 pu</code>. Their admittances are</p>
-        <div class="equation">y12 = 10 − j20, &nbsp; y13 = 10 − j30, &nbsp; y23 = 16 − j32</div>
+        <div class="equation">\[y_{12}=10-j20,\qquad y_{13}=10-j30,\qquad y_{23}=16-j32\]</div>
         <p>Adding branch admittances to the diagonal and taking their negatives off-diagonal gives</p>
-        <div class="matrix">Ybus = [  20−j50   −10+j20   −10+j30
-         −10+j20    26−j52   −16+j32
-         −10+j30   −16+j32    26−j62 ]</div>
+        <div class="matrix">\[\mathbf{Y}_{\mathrm{bus}}=\begin{bmatrix}20-j50&amp;-10+j20&amp;-10+j30\\-10+j20&amp;26-j52&amp;-16+j32\\-10+j30&amp;-16+j32&amp;26-j62\end{bmatrix}\]</div>
         <p>For the lecture's operating point, <code>V₁ = 1.05∠0°</code>, bus 2 is PQ with <code>P₂ = −4</code>, <code>Q₂ = −2.5</code>, and bus 3 is PV with <code>P₃ = 2</code>, <code>V₃ = 1.04</code>. The unknown state is <code>[δ₂, δ₃, V₂]ᵀ</code>. A flat start gives the mismatch vector</p>
-        <div class="equation">[ ΔP₂, ΔP₃, ΔQ₂ ]ᵀ = [ −2.86, 1.4384, −0.22 ]ᵀ</div>
+        <div class="equation">\[\begin{bmatrix}\Delta P_2\\\Delta P_3\\\Delta Q_2\end{bmatrix}=\begin{bmatrix}-2.86\\1.4384\\-0.22\end{bmatrix}\]</div>
         <p>Evaluating the Jacobian at the flat start gives the corrected matrix</p>
-        <div class="matrix">J⁰ = [  54.28   −33.28    24.86
-        −33.28    66.04   −16.64
-        −27.14    16.64    49.72 ]</div>
+        <div class="matrix">\[\mathbf{J}^{(0)}=\begin{bmatrix}54.28&amp;-33.28&amp;24.86\\-33.28&amp;66.04&amp;-16.64\\-27.14&amp;16.64&amp;49.72\end{bmatrix}\]</div>
         <p>Solving <code>J⁰ Δx = mismatch</code> gives</p>
-        <div class="equation">Δδ₂ ≈ −0.04526 rad<br>Δδ₃ ≈ −0.00772 rad<br>ΔV₂ ≈ −0.02655 pu</div>
+        <div class="equation">\[\begin{aligned}\Delta\delta_2&amp;\approx-0.04526\ \mathrm{rad}\\\Delta\delta_3&amp;\approx-0.00772\ \mathrm{rad}\\\Delta V_2&amp;\approx-0.02655\ \mathrm{pu}\end{aligned}\]</div>
         <p>Updated estimate: <code>δ₂¹ ≈ −0.04526 rad</code>, <code>δ₃¹ ≈ −0.00772 rad</code>, <code>V₂¹ ≈ 0.97345 pu</code>. Recalculate all power mismatches and all Jacobian entries at this new point before the next Newton–Raphson iteration.</p>
         <div class="callout warning"><strong>Cross-check against the source slides</strong>On slide 48, the displayed H₂₃ substitution evaluates to <code>−33.28</code> (because the term is <code>G₂₃ sinθ₂₃ − B₂₃ cosθ₂₃</code> at a flat start); the slide's printed positive result conflicts with its own matrix on slide 50, which correctly uses <code>−33.28</code>. On slide 49, using the stated <code>V₁ = 1.05</code>, <code>V₃ = 1.04</code> and <code>B₂₂ = −52</code> gives <code>L₂₂ = −21 − 33.28 + 104 = 49.72</code>, not 49.92. The values here use the evaluated arithmetic.</div>
         <span class="slide-ref">Source: slides 38–50</span>
@@ -151,16 +148,16 @@
       <section class="panel" id="exam"><p class="section-kicker">Exam-style practice</p><h2>Set up the first Newton step</h2>
         <p>For the two-bus example, start from <code>δ⁰ = 0 rad</code>, <code>V⁰ = 1 pu</code>, with residuals <code>F<sub>P</sub> = 0.5</code> and <code>F<sub>Q</sub> = 0.5</code>. Write the Jacobian, solve for the correction and state the updated estimate.</p>
         <details><summary>Reveal the marking-style answer</summary>
-          <div class="equation">J⁰ = [10  0; 0  10]<br>[Δδ⁰; ΔV⁰] = −[10 0; 0 10]⁻¹[0.5;0.5]<br>Δδ⁰ = −0.05 rad; ΔV⁰ = −0.05 pu<br>δ¹ = −0.05 rad; V¹ = 0.95 pu</div>
+          <div class="equation">\[\begin{aligned}\mathbf{J}^{(0)}&amp;=\begin{bmatrix}10&amp;0\\0&amp;10\end{bmatrix}\\\begin{bmatrix}\Delta\delta^{(0)}\\\Delta V^{(0)}\end{bmatrix}&amp;=-\begin{bmatrix}10&amp;0\\0&amp;10\end{bmatrix}^{-1}\begin{bmatrix}0.5\\0.5\end{bmatrix}\\\Delta\delta^{(0)}&amp;=-0.05\ \mathrm{rad},\quad \Delta V^{(0)}=-0.05\ \mathrm{pu}\\\delta^{(1)}&amp;=-0.05\ \mathrm{rad},\quad V^{(1)}=0.95\ \mathrm{pu}\end{aligned}\]</div>
           <p>For full marks, show the residual vector, Jacobian, correction equation, correction values and updated state.</p>
         </details>
       </section>
       <section class="panel" id="formula"><p class="section-kicker">Revision</p><h2>Formula sheet & common mistakes</h2>
         <div class="formula-grid">
-          <div class="formula"><strong>Scalar Newton step</strong><code>Δx = −f(x)/f′(x)</code><br><code>xnew = x + Δx</code></div>
-          <div class="formula"><strong>Vector Newton step</strong><code>J Δz = −F(z)</code><br><code>znew = z + Δz</code></div>
-          <div class="formula"><strong>Power mismatches</strong><code>ΔP = Pspec − Pcalc</code><br><code>ΔQ = Qspec − Qcalc</code></div>
-          <div class="formula"><strong>Jacobian blocks</strong><code>H = ∂P/∂δ, N = ∂P/∂V</code><br><code>J = ∂Q/∂δ, L = ∂Q/∂V</code></div>
+          <div class="formula"><strong>Scalar Newton step</strong>\(\Delta x=-f(x)/f'(x)\)<br>\(x_{\mathrm{new}}=x+\Delta x\)</div>
+          <div class="formula"><strong>Vector Newton step</strong>\(\mathbf{J}\Delta\mathbf{z}=-\mathbf{F}(\mathbf{z})\)<br>\(\mathbf{z}_{\mathrm{new}}=\mathbf{z}+\Delta\mathbf{z}\)</div>
+          <div class="formula"><strong>Power mismatches</strong>\(\Delta P=P_{\mathrm{spec}}-P_{\mathrm{calc}}\)<br>\(\Delta Q=Q_{\mathrm{spec}}-Q_{\mathrm{calc}}\)</div>
+          <div class="formula"><strong>Jacobian blocks</strong>\(H=\partial P/\partial\delta,\quad N=\partial P/\partial V\)<br>\(J=\partial Q/\partial\delta,\quad L=\partial Q/\partial V\)</div>
         </div>
         <h3>Common mistakes</h3><ul class="mistakes">
           <li>Forgetting the minus sign when the residual is defined as calculated minus specified.</li>
