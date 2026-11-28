@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 4 · Fast-decoupled power flow | Engineering Academy</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header><a href="../index.html">Engineering Academy</a><div><a href="../index.html">All subjects</a><button id="theme" type="button">Toggle theme</button></div></header>
+<main class="lesson-main">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Academy</a> / Power Systems / Week 4</nav>
+  <section class="panel hero">
+    <p class="eyebrow">KIE4004 · POWER SYSTEMS · WEEK 04</p>
+    <h1>Fast-decoupled power-flow analysis</h1>
+    <p class="lede">See why real power is mainly coupled to voltage angle and reactive power to voltage magnitude. Then turn that observation into two smaller systems with matrices that can be reused between iterations.</p>
+    <div class="chips"><span class="chip">Decoupling</span><span class="chip">B′ and B″</span><span class="chip">Fixed matrices</span><span class="chip">Iteration simulator</span></div>
+  </section>
+  <div class="lesson-layout">
+    <aside class="panel toc" aria-label="Lesson contents"><strong>On this page</strong><a href="#outcomes">Learning outcomes</a><a href="#intuition">Physical intuition</a><a href="#decoupled">Decoupled equations</a><a href="#fast">Fast-decoupled approximation</a><a href="#example">Three-bus example</a><a href="#simulator">Iteration simulator</a><a href="#compare">Compare with NR</a><a href="#quiz">Progressive quiz</a><a href="#exam">Exam practice</a><a href="#formula">Formula sheet</a></aside>
+    <article class="lesson-content">
+      <section class="panel" id="outcomes"><p class="section-kicker">Start here</p><h2>Learning outcomes</h2>
+        <ul><li>Explain the approximate decoupling between active power and angle, and reactive power and voltage magnitude.</li><li>Identify which Jacobian blocks are neglected in the decoupled method.</li><li>Explain the additional assumptions that produce the fast-decoupled method.</li><li>Form and reuse the reduced susceptance matrices B′ and B″.</li><li>Recalculate power mismatches at every iteration while keeping the approximate matrices fixed.</li></ul>
+        <span class="slide-ref">Source: slides 2–7</span>
+      </section>
+      <section class="panel" id="intuition"><p class="section-kicker">1 · Physical intuition</p><h2>Why can power flow be decoupled?</h2>
+        <p>For a typical transmission line, the series reactance is much larger than the resistance (<code>X ≫ R</code>). A small change in active power is therefore strongly associated with a change in the voltage-angle difference, while its effect on voltage magnitude is relatively small. Similarly, reactive-power changes are more strongly associated with voltage-magnitude changes than with angle changes.</p>
+        <div class="diagram">
+          <svg viewBox="0 0 760 185" role="img" aria-label="Approximate power flow coupling: P with angle and Q with voltage magnitude">
+            <g fill="none" stroke="currentColor" stroke-width="2"><rect x="20" y="28" width="330" height="125" rx="12"/><rect x="410" y="28" width="330" height="125" rx="12"/><path d="M55 112 L110 112 L155 64 L210 64 L260 92 L315 92"/><path d="M445 112 L500 112 L550 78 L610 78 L665 52 L710 52"/></g>
+            <g font-size="17" font-weight="700" text-anchor="middle"><text x="185" y="55">Active power P</text><text x="575" y="55">Reactive power Q</text></g>
+            <g font-size="14" text-anchor="middle"><text x="185" y="135">Most sensitive to angle δ</text><text x="575" y="135">Most sensitive to |V|</text></g>
+            <g font-size="12" text-anchor="middle" opacity=".75"><text x="185" y="170">ΔP ↔ Δδ</text><text x="575" y="170">ΔQ ↔ ΔV</text></g>
+          </svg>
+        </div>
+        <div class="callout"><strong>Key approximation</strong>Ignore the weaker cross-couplings: active-power mismatch caused by voltage-magnitude changes, and reactive-power mismatch caused by angle changes.</div>
+        <span class="slide-ref">Source: slides 3–5</span>
+      </section>
+      <section class="panel" id="decoupled"><p class="section-kicker">2 · First simplification</p><h2>Drop the weak cross-coupling blocks</h2>
+        <p>Newton–Raphson power flow uses the block Jacobian</p>
+        <div class="equation">[ ΔP ]   [ H  N ] [ Δδ ]<br>[ ΔQ ] ≈ [ J  L ] [ ΔV ]</div>
+        <p>In the decoupled method, approximate <code>N = ∂P/∂V ≈ 0</code> and <code>J = ∂Q/∂δ ≈ 0</code>. The equations separate:</p>
+        <div class="equation">ΔP = H Δδ<br>ΔQ = L ΔV</div>
+        <p>Now the angle corrections can be solved from the active-power mismatch, and the voltage corrections from the reactive-power mismatch. The H and L blocks still depend on the current state, so this method still needs them to be evaluated during the iterations.</p>
+        <span class="slide-ref">Source: slide 5</span>
+      </section>
+      <section class="panel" id="fast"><p class="section-kicker">3 · Second simplification</p><h2>Fast decoupled: approximate and freeze B matrices</h2>
+        <p>For a typical transmission network with <code>X ≫ R</code>, the lecture applies further approximations: voltage magnitudes are close to 1 pu, angle differences are small, and conductance terms are small compared with susceptance terms. Under these assumptions, the H and L entries are dominated by the imaginary parts of Ybus; the lecture simplifies them to forms proportional to <code>−VᵢBᵢₖ</code>. The voltage factors can then be divided out of the mismatch equations, leaving reduced susceptance matrices.</p>
+        <p>In the lecture's approximation, the off-diagonal entries are simplified to <code>Hᵢₖ ≈ −VᵢVₖBᵢₖ</code> and <code>Lᵢₖ ≈ −VᵢBᵢₖ</code> for <code>i ≠ k</code>; the diagonal terms are similarly dominated by the self-susceptance terms. This is why the reduced matrices depend mainly on network susceptances rather than the changing state estimate.</p><p>The resulting equations are written</p>
+        <div class="equation center">Δδ = −[B′]⁻¹ (ΔP / |V|)<br>ΔV = −[B″]⁻¹ (ΔQ / |V|)</div>
+        <p><code>B′</code> and <code>B″</code> are reduced susceptance matrices derived from the imaginary part of the bus-admittance matrix. Their bus ordering depends on which buses contribute angle and voltage unknowns. Once formed, these approximate matrices are <strong>kept constant between iterations</strong>.</p>
+        <div class="callout good"><strong>What changes each iteration?</strong>Recalculate the active and reactive power mismatches using the newest voltage estimates, divide by the relevant voltage magnitudes, solve the two fixed linear systems, then update angles and voltage magnitudes.</div>
+        <span class="slide-ref">Source: slides 6–7</span>
+      </section>
+      <section class="panel" id="example"><p class="section-kicker">4 · Worked example</p><h2>Three-bus fast-decoupled system</h2>
+        <p>The lecture's example uses bus 1 as slack, bus 2 as PQ and bus 3 as PV. The branch reactances are <code>j0.4</code> between buses 1–2, <code>j0.2</code> between 1–3 and <code>j0.25</code> between 2–3. Thus the Ybus matrix is</p>
+        <div class="matrix">Ybus = j [ −7.5   2.5    5
+          2.5  −6.5    4
+            5     4   −9 ]</div>
+        <p>Specified values: <code>V₁ = 1.04∠0°</code>, <code>P₂ = −1.0</code>, <code>Q₂ = −0.8</code>, <code>P₃ = 1.0</code>, <code>V₃ = 1.005</code>. The unknown states are <code>δ₂, δ₃, V₂</code>.</p>
+        <p>The reduced matrices used by the lecture are</p>
+        <div class="matrix">B′  = [ −6.5    4
+         4    −9 ]
+
+B″ = [ −6.5 ]</div>
+        <p>At the flat start <code>δ₂ = δ₃ = 0</code> and <code>V₂ = 1.0 pu</code>, the mismatches are <code>ΔP₂ = −1.0</code>, <code>ΔP₃ = 1.0</code>, <code>ΔQ₂ = −0.68</code>. Applying the fast-decoupled equations gives</p>
+        <div class="equation">[Δδ₂, Δδ₃]ᵀ = −[B′]⁻¹ [−1.0/1.0, 1.0/1.005]ᵀ<br>≈ [−0.1181, 0.0581]ᵀ rad<br><br>ΔV₂ = −[−6.5]⁻¹(−0.68/1.0) ≈ −0.1046 pu</div>
+        <p>So the first updated state is approximately <code>δ₂¹ = −0.1181 rad</code>, <code>δ₃¹ = 0.0581 rad</code>, <code>V₂¹ = 0.8954 pu</code>. The lecture prints 0.8959 pu; the exact scalar division gives 0.8954 pu. The simulator below uses the evaluated value.</p>
+        <div class="callout warning"><strong>Cross-check against slide 13</strong>The second-iteration voltage correction must use the new reactive-power mismatch and the current <code>V₂</code>. The slide appears to carry over the first-iteration <code>−0.68/1.0</code> term, repeating the previous correction. Using the displayed second-iteration mismatch <code>ΔQ₂ = −0.1583</code> and <code>V₂ = 0.8959</code> gives <code>ΔV₂ ≈ −0.0272 pu</code>, not −0.1046 pu. The second-iteration angle corrections also need to be recomputed from the displayed mismatch vector and B′.</div>
+        <span class="slide-ref">Source: slides 8–14</span>
+      </section>
+      <section class="panel" id="simulator"><p class="section-kicker">Interactive laboratory</p><h2>Step through the fast-decoupled iterations</h2>
+        <div class="simulator">
+          <p class="muted">The fixed B′ and B″ matrices below are taken from the lecture's three-bus example. The simulator recalculates P and Q mismatches at the current state before every correction.</p>
+          <div class="btn-row"><button class="primary" id="fd-step" type="button">Next iteration</button><button id="fd-run" type="button">Run to convergence</button><button id="fd-reset" type="button">Reset</button></div>
+          <div class="stats">
+            <div class="output"><small>Iteration</small><strong id="fd-k">0</strong></div>
+            <div class="output"><small>δ₂</small><strong id="fd-d2">0.00000 rad</strong></div>
+            <div class="output"><small>δ₃</small><strong id="fd-d3">0.00000 rad</strong></div>
+            <div class="output"><small>V₂</small><strong id="fd-v2">1.00000 pu</strong></div>
+          </div>
+          <div class="stats" style="margin-top:10px">
+            <div class="output"><small>ΔP₂</small><strong id="fd-p2">−1.00000 pu</strong></div>
+            <div class="output"><small>ΔP₃</small><strong id="fd-p3">1.00000 pu</strong></div>
+            <div class="output"><small>ΔQ₂</small><strong id="fd-q2">−0.68000 pu</strong></div>
+            <div class="output"><small>Maximum mismatch</small><strong id="fd-max">1.00000 pu</strong></div>
+          </div>
+          <div class="equation" id="fd-log" aria-live="polite">Initial state: δ₂ = 0, δ₃ = 0, V₂ = 1 pu. Press “Next iteration”.</div>
+          <p id="fd-status" class="muted" aria-live="polite">The matrices B′ and B″ remain fixed. Only the mismatch vector and voltage divisors are updated.</p>
+        </div>
+      </section>
+      <section class="panel" id="compare"><p class="section-kicker">5 · Method comparison</p><h2>Newton–Raphson versus fast decoupled</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Feature</th><th>Newton–Raphson</th><th>Fast decoupled</th></tr></thead>
+          <tbody>
+            <tr><td>Linear system</td><td>Full coupled Jacobian.</td><td>Two smaller decoupled systems.</td></tr>
+            <tr><td>Matrix updates</td><td>Recalculate Jacobian at each iteration.</td><td>Reuse B′ and B″ across iterations.</td></tr>
+            <tr><td>Iterations</td><td>Often fewer iterations.</td><td>May need more iterations.</td></tr>
+            <tr><td>Work per iteration</td><td>More computation to form and solve the Jacobian.</td><td>Less work per iteration.</td></tr>
+            <tr><td>Use highlighted in lecture</td><td>General power-flow solution.</td><td>Useful for repeated studies such as contingency analysis and online monitoring.</td></tr>
+          </tbody>
+        </table></div>
+        <p>The word “fast” refers to the reduced computation per iteration, not a guarantee that fewer iterations are required.</p>
+        <span class="slide-ref">Source: slides 2, 7</span>
+      </section>
+      <section class="panel" id="quiz"><p class="section-kicker">Progressive retrieval practice</p><h2>Check your understanding</h2>
+        <div class="quiz-list">
+          <div class="quiz" data-quiz data-answer="a" data-correct="Correct. Active power is mainly coupled to voltage angle in the transmission-network approximation." data-explain="The approximate pairings are ΔP with Δδ, and ΔQ with ΔV.">
+            <p>1 · Which state change is most strongly associated with a real-power mismatch?</p><div class="options">
+              <label><input type="radio" name="w4q1" value="a"> Voltage-angle change Δδ.</label>
+              <label><input type="radio" name="w4q1" value="b"> Voltage-magnitude change ΔV.</label>
+              <label><input type="radio" name="w4q1" value="c"> Frequency change only.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+          <div class="quiz" data-quiz data-answer="c" data-correct="Correct. The decoupled method neglects N = ∂P/∂V and J = ∂Q/∂δ." data-explain="Keep H and L; neglect the weak cross-coupling blocks N and J.">
+            <p>2 · Which two Jacobian blocks are neglected in the decoupled method?</p><div class="options">
+              <label><input type="radio" name="w4q2" value="a"> H and L.</label>
+              <label><input type="radio" name="w4q2" value="b"> H and N.</label>
+              <label><input type="radio" name="w4q2" value="c"> N and J.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+          <div class="quiz" data-quiz data-answer="b" data-correct="Correct. Fast decoupled reuses its approximate B′ and B″ matrices." data-explain="The method's speed comes partly from avoiding a fresh full Jacobian calculation each iteration.">
+            <p>3 · What is held constant in the fast-decoupled method?</p><div class="options">
+              <label><input type="radio" name="w4q3" value="a"> The power mismatches.</label>
+              <label><input type="radio" name="w4q3" value="b"> The approximate B′ and B″ matrices.</label>
+              <label><input type="radio" name="w4q3" value="c"> All voltage estimates.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+          <div class="quiz" data-quiz data-answer="a" data-correct="Correct. Recompute the mismatch from the newest state; the fixed matrices do not mean the mismatch is fixed." data-explain="Reusing B′ and B″ does not mean reusing old ΔP and ΔQ.">
+            <p>4 · What must be recalculated after updating the state?</p><div class="options">
+              <label><input type="radio" name="w4q4" value="a"> Power mismatches ΔP and ΔQ.</label>
+              <label><input type="radio" name="w4q4" value="b"> The original line reactances.</label>
+              <label><input type="radio" name="w4q4" value="c"> The bus types.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="exam"><p class="section-kicker">Exam-style practice</p><h2>Calculate one fast-decoupled correction</h2>
+        <p>Use <code>B′ = [−6.5  4; 4  −9]</code>, <code>ΔP = [−1.0, 1.0] pu</code> and voltage magnitudes <code>[1.0, 1.005] pu</code>. Calculate <code>Δδ</code> using the lecture's formula.</p>
+        <details><summary>Reveal the solution</summary>
+          <div class="equation">Δδ = −[B′]⁻¹(ΔP/|V|)<br>ΔP/|V| = [−1.0, 1.0/1.005]ᵀ<br>Δδ ≈ [−0.1181, 0.0581]ᵀ rad</div>
+          <p>Show the voltage division first, then the inverse or linear-system solution. Keep the bus ordering consistent between the mismatch vector and B′.</p>
+        </details>
+      </section>
+      <section class="panel" id="formula"><p class="section-kicker">Revision</p><h2>Formula sheet & common mistakes</h2>
+        <div class="formula-grid">
+          <div class="formula"><strong>Decoupled system</strong><code>ΔP = HΔδ</code><br><code>ΔQ = LΔV</code></div>
+          <div class="formula"><strong>Fast angle update</strong><code>Δδ = −[B′]⁻¹(ΔP/|V|)</code></div>
+          <div class="formula"><strong>Fast voltage update</strong><code>ΔV = −[B″]⁻¹(ΔQ/|V|)</code></div>
+          <div class="formula"><strong>Fixed matrices</strong><code>B′, B″ = constant</code><br>Approximate matrices are reused each iteration.</div>
+        </div>
+        <h3>Common mistakes</h3><ul class="mistakes">
+          <li>Assuming the mismatch vector remains unchanged because B′ and B″ are fixed.</li>
+          <li>Updating voltage magnitude using the old ΔQ or old |V|.</li>
+          <li>Mixing the sign convention for B′ with the explicit leading minus sign in the update formula.</li>
+          <li>Using the wrong bus ordering when constructing reduced B′ and B″.</li>
+          <li>Assuming fast decoupled always needs fewer iterations than Newton–Raphson.</li>
+          <li>Forgetting the method relies on transmission-network approximations; it is not exact for every network.</li>
+        </ul>
+        <p class="source-list">Lecture source: <em>L5 Power Flow Analysis using Fast Decoupled Method</em>, slides 2–15. The three-bus iteration is recalculated from the slide's stated B′, B″ and mismatch values; source arithmetic inconsistencies are identified in the worked example.</p>
+      </section>
+      <div class="lesson-nav"><a href="lecture-03.html">← Previous: Week 3</a><a href="../index.html">Back to subject catalogue →</a></div>
+      <button id="complete" data-lesson="kie4004-week-04" type="button">Mark lesson complete</button>
+      <footer>Engineering Academy · KIE4004 Power Systems · Completion is stored locally in this browser.</footer>
+    </article>
+  </div>
+</main>
+<script src="../assets/app.js"></script><script src="../assets/lesson.js"></script>
+<script>
+(() => {
+  const $=id=>document.getElementById(id);
+  const B11=-6.5,B12=4,B22=-9,Bpp=-6.5;
+  let d2=0,d3=0,v2=1,k=0,history=[];
+  const V1=1.04,V3=1.005,P2spec=-1,Q2spec=-0.8,P3spec=1;
+  function evaluate(){
+    const p2=2.5*V1*v2*Math.sin(d2)+4*v2*V3*Math.sin(d2-d3);
+    const q2=-2.5*v2*V1*Math.cos(d2)+6.5*v2*v2-4*v2*V3*Math.cos(d2-d3);
+    const p3=5*V3*V1*Math.sin(d3)-4*V3*v2*Math.sin(d2-d3);
+    return {dp2:P2spec-p2,dp3:P3spec-p3,dq2:Q2spec-q2};
+  }
+  function step(){
+    const m=evaluate();
+    if(!(v2>0)){ $("fd-status").textContent="Voltage magnitude became non-positive. Reset the simulation."; return false; }
+    const r1=m.dp2/v2,r2=m.dp3/V3;
+    const det=B11*B22-B12*B12;
+    const dd2=-(B22*r1-B12*r2)/det;
+    const dd3=-(-B12*r1+B11*r2)/det;
+    const dv2=-(m.dq2/v2)/Bpp;
+    const old=[d2,d3,v2];
+    d2+=dd2;d3+=dd3;v2+=dv2;k++;
+    history.push("Iteration "+k+": mismatches ΔP₂="+m.dp2.toFixed(6)+", ΔP₃="+m.dp3.toFixed(6)+", ΔQ₂="+m.dq2.toFixed(6)+" pu. Corrections Δδ₂="+dd2.toFixed(6)+", Δδ₃="+dd3.toFixed(6)+" rad; ΔV₂="+dv2.toFixed(6)+" pu. New state: δ₂="+d2.toFixed(6)+" rad, δ₃="+d3.toFixed(6)+" rad, V₂="+v2.toFixed(6)+" pu.");
+    const next=evaluate(), max=Math.max(Math.abs(next.dp2),Math.abs(next.dp3),Math.abs(next.dq2));
+    show(next,max<1e-5);
+    return max<1e-5;
+  }
+  function show(m,done){
+    $("fd-k").textContent=String(k);$("fd-d2").textContent=d2.toFixed(6)+" rad";$("fd-d3").textContent=d3.toFixed(6)+" rad";$("fd-v2").textContent=v2.toFixed(6)+" pu";
+    $("fd-p2").textContent=m.dp2.toFixed(6)+" pu";$("fd-p3").textContent=m.dp3.toFixed(6)+" pu";$("fd-q2").textContent=m.dq2.toFixed(6)+" pu";
+    $("fd-max").textContent=Math.max(Math.abs(m.dp2),Math.abs(m.dp3),Math.abs(m.dq2)).toExponential(3);
+    $("fd-log").textContent=history.length?history.join("\n\n"):"Initial state: δ₂ = 0, δ₃ = 0, V₂ = 1 pu. Press “Next iteration”.";
+    $("fd-status").textContent=done?"Converged: all three power mismatches are below 0.00001 pu.":"B′ and B″ remain fixed; the mismatch vector has been recalculated at the displayed state.";
+  }
+  function reset(){d2=0;d3=0;v2=1;k=0;history=[];show(evaluate(),false);}
+  $("fd-step").addEventListener("click",()=>step());
+  $("fd-run").addEventListener("click",()=>{let done=false;for(let i=0;i<30&&!done;i++)done=step();if(!done)$("fd-status").textContent="Stopped after 30 iterations. Inspect the residuals or reset the example.";});
+  $("fd-reset").addEventListener("click",reset);
+  reset();
+})();
+</script>
+</body></html>

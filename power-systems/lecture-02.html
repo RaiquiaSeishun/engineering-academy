@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2 · Network matrix & power-flow model | Engineering Academy</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header><a href="../index.html">Engineering Academy</a><div><a href="../index.html">All subjects</a><button id="theme" type="button">Toggle theme</button></div></header>
+<main class="lesson-main">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Academy</a> / Power Systems / Week 2</nav>
+  <section class="panel hero">
+    <p class="eyebrow">KIE4004 · POWER SYSTEMS · WEEK 02</p>
+    <h1>Network matrix & the power-flow model</h1>
+    <p class="lede">Move from ordinary nodal analysis to a power network. Build the bus-admittance matrix, use it to express injected power, and identify which quantities are known at each bus.</p>
+    <div class="chips"><span class="chip">KCL → Ybus</span><span class="chip">Nonlinear equations</span><span class="chip">Bus types</span><span class="chip">Interactive Ybus builder</span></div>
+  </section>
+  <div class="lesson-layout">
+    <aside class="panel toc" aria-label="Lesson contents"><strong>On this page</strong><a href="#outcomes">Learning outcomes</a><a href="#network">Why networks need power flow</a><a href="#nodal">Nodal analysis</a><a href="#ybus">Build Ybus</a><a href="#power">Power-flow equations</a><a href="#buses">Bus classifications</a><a href="#example">Three-bus example</a><a href="#quiz">Progressive quiz</a><a href="#exam">Exam practice</a><a href="#formula">Formula sheet</a></aside>
+    <article class="lesson-content">
+      <section class="panel" id="outcomes"><p class="section-kicker">Start here</p><h2>Learning outcomes</h2>
+        <ul><li>Explain why interconnected networks require a power-flow calculation.</li><li>Write nodal equations in matrix form, <code>YV = I</code>.</li><li>Construct diagonal and off-diagonal elements of <code>Ybus</code> from branch admittances.</li><li>Derive injected complex power from the nodal-current equation.</li><li>Classify slack, PQ and PV buses, then count the state variables to solve.</li></ul>
+        <span class="slide-ref">Source: slides 4–6, 11–20, 21–43</span>
+      </section>
+      <section class="panel" id="network"><p class="section-kicker">1 · Why calculate power flow?</p><h2>Voltage and flow depend on the whole network</h2>
+        <p>Power networks connect generators to demand centres. Interconnection improves economic efficiency and reliability, but the resulting network is large and must operate within acceptable voltage and flow limits even when equipment is lost (for example, an N−1 outage).</p>
+        <div class="callout"><strong>What power-flow analysis predicts</strong>The steady-state bus-voltage magnitudes and phase angles, from which line currents and power flows can be calculated.</div>
+        <p>It is therefore a central calculation in power-system analysis: it tells the operator what the network is doing for a specified operating condition.</p>
+        <span class="slide-ref">Source: slides 4–5</span>
+      </section>
+      <section class="panel" id="nodal"><p class="section-kicker">2 · Start from circuit theory</p><h2>Nodal analysis is the foundation of Ybus</h2>
+        <p>The method is systematic:</p>
+        <ol class="step-list">
+          <li><strong>Choose a reference node.</strong> Set its voltage to zero and define each other node voltage relative to it.</li>
+          <li><strong>Apply KCL.</strong> The algebraic sum of currents at each non-reference node is zero (or equals the injected current source).</li>
+          <li><strong>Replace branch current by voltage difference.</strong><div class="equation">I<sub>ij</sub> = (V<sub>i</sub> − V<sub>j</sub>)/Z<sub>ij</sub> = y<sub>ij</sub>(V<sub>i</sub> − V<sub>j</sub>)</div></li>
+          <li><strong>Collect coefficients of node voltages.</strong> The result is a linear matrix equation.</li>
+        </ol>
+        <div class="equation center">Y V = I &nbsp;&nbsp; ⇒ &nbsp;&nbsp; V = Y⁻¹ I</div>
+        <p>In a large power network, most buses are connected only to a few neighbours. Consequently most entries in Ybus are zero: it is a <strong>sparse matrix</strong>. The lecture's 1,000-bus illustration has about 4,000 non-zero entries out of one million.</p>
+        <span class="slide-ref">Source: slides 6–20</span>
+      </section>
+      <section class="panel" id="ybus"><p class="section-kicker">3 · Construct the network matrix</p><h2>How to build Ybus directly</h2>
+        <div class="cols-2">
+          <div><h3>Diagonal element</h3><p><code>Yii</code> is the sum of all admittances connected to bus <code>i</code>, including a branch to the reference node if present.</p></div>
+          <div><h3>Off-diagonal element</h3><p><code>Yij</code> is minus the admittance of the direct branch between buses <code>i</code> and <code>j</code>. If no branch exists, it is zero.</p></div>
+        </div>
+        <div class="callout good"><strong>Memory aid</strong>Diagonal = sum touching this bus. Off-diagonal = negative of the direct connection between the two buses.</div>
+        <p>For the lecture's three-bus example, the branches are pure reactances: <code>Z12 = j0.1 pu</code>, <code>Z13 = j0.2 pu</code> and <code>Z23 = j0.25 pu</code>. Since <code>1/(jX) = −j/X</code>, their branch admittances are <code>−j10</code>, <code>−j5</code> and <code>−j4</code>.</p>
+        <div class="simulator">
+          <h3>Ybus builder · three-bus network</h3>
+          <p class="muted">Change a branch reactance and watch the corresponding diagonal and off-diagonal terms update. Set a branch to disconnected to see its off-diagonal terms become zero.</p>
+          <div class="controls">
+            <div class="control"><label for="x12">X12 (pu)</label><input id="x12" type="number" min="0.001" step="0.01" value="0.1"></div>
+            <div class="control"><label for="x13">X13 (pu)</label><input id="x13" type="number" min="0.001" step="0.01" value="0.2"></div>
+            <div class="control"><label for="x23">X23 (pu)</label><input id="x23" type="number" min="0.001" step="0.01" value="0.25"></div>
+            <div class="control"><label for="open23">Branch 2–3</label><select id="open23"><option value="connected">Connected</option><option value="open">Disconnected</option></select></div>
+          </div>
+          <div class="equation" id="ybusout" aria-live="polite">j × [ −15   10    5
+      10  −14    4
+       5    4   −9 ]</div>
+          <p id="ybusnote" class="muted" aria-live="polite">Each displayed number is the coefficient multiplying j. This is the matrix shown in the lecture's three-bus example.</p>
+        </div>
+        <span class="slide-ref">Source: slides 13–18, 34–35</span>
+      </section>
+      <section class="panel" id="power"><p class="section-kicker">4 · From current to power</p><h2>Deriving the power-flow equations</h2>
+        <p>For bus <code>i</code>, nodal analysis gives the injected current:</p>
+        <div class="equation">I<sub>i</sub> = Σ<sub>j∈Nᵢ</sub> Y<sub>ij</sub> V<sub>j</sub></div>
+        <p>Complex power injected at that bus is <code>Sᵢ = Pᵢ + jQᵢ = Vᵢ Iᵢ*</code>. Substitute the current expression and take the conjugate:</p>
+        <div class="equation">S<sub>i</sub> = V<sub>i</sub> Σ Y<sub>ij</sub>* V<sub>j</sub>*<br>       = Σ V<sub>i</sub>V<sub>j</sub>Y<sub>ij</sub>*</div>
+        <p>Write each bus-admittance element as <code>Yij = Gij + jBij</code>, and define <code>θij = δi − δj</code>. Separating real and imaginary parts gives:</p>
+        <div class="equation">P<sub>i</sub> = V<sub>i</sub> Σ<sub>j∈Nᵢ</sub> V<sub>j</sub>(G<sub>ij</sub> cos θ<sub>ij</sub> + B<sub>ij</sub> sin θ<sub>ij</sub>)<br><br>Q<sub>i</sub> = V<sub>i</sub> Σ<sub>j∈Nᵢ</sub> V<sub>j</sub>(G<sub>ij</sub> sin θ<sub>ij</sub> − B<sub>ij</sub> cos θ<sub>ij</sub>)</div>
+        <p>The net injection convention is <code>P<sub>i</sub><sup>inj</sup> = P<sub>i</sub><sup>G</sup> − P<sub>i</sub><sup>L</sup></code> and <code>Q<sub>i</sub><sup>inj</sup> = Q<sub>i</sub><sup>G</sup> − Q<sub>i</sub><sup>L</sup></code>: generation is positive injection and load is negative injection. These equations enforce active- and reactive-power balance at each bus. They are <strong>nonlinear</strong> because they contain products of voltage magnitudes and trigonometric functions of angle differences.</p>
+        <div class="callout warning"><strong>Angle difference, not an absolute angle</strong>Always track <code>θij = δi − δj</code>. Reversing the order changes the sign of sine terms: <code>sin(θji) = −sin(θij)</code>, while cosine is unchanged.</div>
+        <span class="slide-ref">Source: slides 21–26, 36–38</span>
+      </section>
+      <section class="panel" id="buses"><p class="section-kicker">5 · What is specified at each bus?</p><h2>Slack, PQ and PV buses</h2>
+        <p>Two power-balance equations apply at each bus, but we do not specify all four quantities <code>P, Q, V, δ</code> at every bus. The bus type tells us which two are given.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bus type</th><th>Specified</th><th>Unknown at that bus</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Slack / reference</strong></td><td>V, δ (usually δ = 0)</td><td>P, Q</td><td>Sets the angle reference and absorbs the net power-balance adjustment, including losses.</td></tr>
+            <tr><td><strong>PQ / load</strong></td><td>P, Q</td><td>V, δ</td><td>Load injection is specified; voltage is solved.</td></tr>
+            <tr><td><strong>PV / generator</strong></td><td>P, V</td><td>Q, δ</td><td>Generator controls voltage magnitude; reactive output is solved.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Why is a slack bus needed? Network losses depend on currents, which depend on the unknown voltages. Therefore the exact total generation required cannot be known in advance. The slack-bus P and Q are left unspecified so the solved network can balance.</p>
+        <div class="callout"><strong>Count the state variables carefully</strong>For the iterative solution, the unknown voltage states are two per PQ bus (<code>V, δ</code>) and one per PV bus (<code>δ</code>). The slack-bus voltage magnitude and angle are already specified. In a three-bus system with one slack, one PQ and one PV bus, the state vector is <code>[V₂, δ₂, δ₃]</code> — three unknowns.</div>
+        <span class="slide-ref">Source: slides 27–33</span>
+      </section>
+      <section class="panel" id="example"><p class="section-kicker">Worked example · Slides 34–43</p><h2>Three-bus power-flow model</h2>
+        <p>The lecture's example has bus 1 as slack, bus 2 as PQ and bus 3 as PV. The network admittance matrix is</p>
+        <div class="matrix">Ybus = j [ −15   10    5
+          10  −14    4
+           5    4   −9 ] pu</div>
+        <p>Specified quantities are <code>V₁ = 1.04 pu</code>, <code>δ₁ = 0</code>, <code>P₂ = −1.5 pu</code>, <code>Q₂ = −0.8 pu</code>, <code>P₃ = 1.0 pu</code> and <code>V₃ = 1.005 pu</code>. The unknown state variables are <code>V₂, δ₂, δ₃</code>.</p>
+        <details class="worked"><summary>Reveal the implicit equations and unknown count</summary>
+          <div class="equation">−1.5 = 10V₂V₁ sin(δ₂ − δ₁) + 4V₂V₃ sin(δ₂ − δ₃)<br><br>−0.8 = −10V₂V₁ cos(δ₂ − δ₁) + 14V₂² − 4V₂V₃ cos(δ₂ − δ₃)<br><br>1.0 = 5V₃V₁ sin(δ₃ − δ₁) + 4V₃V₂ sin(δ₃ − δ₂)</div>
+          <p>There are three nonlinear equations for the three state variables <code>V₂, δ₂, δ₃</code>. Once they are solved, substitute the state values into the explicit equations to calculate the unknown injections <code>P₁, Q₁</code> at the slack bus and <code>Q₃</code> at the PV bus.</p>
+        </details>
+        <p>This is the bridge to Week 3: the nonlinear simultaneous equations are not solved by simply rearranging them. We use an iterative numerical method such as Newton–Raphson.</p>
+      </section>
+      <section class="panel" id="quiz"><p class="section-kicker">Progressive retrieval practice</p><h2>Check your understanding</h2>
+        <div class="quiz-list">
+          <div class="quiz" data-quiz data-answer="b" data-correct="Correct. The off-diagonal term is the negative of the branch admittance." data-explain="Remember: diagonal terms sum connected admittances; off-diagonal terms are the negative direct branch admittance.">
+            <p>1 · If there is no direct branch between buses i and j, what is Yij?</p><div class="options">
+              <label><input type="radio" name="w2q1" value="a"> The sum of all admittances connected to bus i.</label>
+              <label><input type="radio" name="w2q1" value="b"> Zero.</label>
+              <label><input type="radio" name="w2q1" value="c"> The negative of Yii.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+          <div class="quiz" data-quiz data-answer="c" data-correct="Correct. A PV bus specifies active power and voltage magnitude; reactive power and angle are unknown." data-explain="PQ specifies P and Q. Slack specifies V and δ. PV specifies P and V.">
+            <p>2 · Which quantities are specified at a PV bus?</p><div class="options">
+              <label><input type="radio" name="w2q2" value="a"> P and Q.</label>
+              <label><input type="radio" name="w2q2" value="b"> V and δ.</label>
+              <label><input type="radio" name="w2q2" value="c"> P and V.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+          <div class="quiz" data-quiz data-answer="a" data-correct="Correct. One PQ bus contributes V and δ; one PV bus contributes δ. Total: three voltage-state unknowns." data-explain="Exclude the slack-bus voltage states. Count two for each PQ bus and one for each PV bus.">
+            <p>3 · A 3-bus network has one slack, one PQ and one PV bus. How many voltage-state unknowns are solved iteratively?</p><div class="options">
+              <label><input type="radio" name="w2q3" value="a"> 3.</label>
+              <label><input type="radio" name="w2q3" value="b"> 4.</label>
+              <label><input type="radio" name="w2q3" value="c"> 6.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+          <div class="quiz" data-quiz data-answer="b" data-correct="Correct. The conjugate is needed in S = VI*; the voltage-angle difference is then α − β." data-explain="The injected complex power uses voltage multiplied by the conjugate of current.">
+            <p>4 · Starting from injected current, which expression gives complex power at bus i?</p><div class="options">
+              <label><input type="radio" name="w2q4" value="a"> Sᵢ = IᵢVᵢ*.</label>
+              <label><input type="radio" name="w2q4" value="b"> Sᵢ = VᵢIᵢ*.</label>
+              <label><input type="radio" name="w2q4" value="c"> Sᵢ = VᵢIᵢ.</label>
+            </div><button type="button" data-check>Check answer</button><div class="feedback" data-feedback aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="exam"><p class="section-kicker">Exam-style practice</p><h2>Construct a small Ybus</h2>
+        <p>A three-bus network has series impedances <code>Z12 = j0.2 pu</code>, <code>Z13 = j0.5 pu</code> and <code>Z23 = j0.25 pu</code>. Find the three branch admittances and construct Ybus.</p>
+        <details><summary>Reveal the solution</summary>
+          <div class="equation">y12 = 1/(j0.2) = −j5<br>y13 = 1/(j0.5) = −j2<br>y23 = 1/(j0.25) = −j4<br><br>Y11 = −j(5 + 2) = −j7<br>Y22 = −j(5 + 4) = −j9<br>Y33 = −j(2 + 4) = −j6<br><br>Y12 = +j5, Y13 = +j2, Y23 = +j4<br><br>Ybus = j [ −7   5   2<br>           5  −9   4<br>           2   4  −6 ]</div>
+          <p>Check symmetry: for a reciprocal network without phase-shifting elements, <code>Yij = Yji</code>.</p>
+        </details>
+      </section>
+      <section class="panel" id="formula"><p class="section-kicker">Revision</p><h2>Formula sheet & common mistakes</h2>
+        <div class="formula-grid">
+          <div class="formula"><strong>Branch current</strong><code>Iij = yij(Vi − Vj)</code></div>
+          <div class="formula"><strong>Nodal matrix</strong><code>Ybus V = Iinj</code></div>
+          <div class="formula"><strong>Injected complex power</strong><code>Si = Vi Ii*</code></div>
+          <div class="formula"><strong>Active power</strong><code>Pi = Vi Σ Vj(Gij cosθij + Bij sinθij)</code></div>
+          <div class="formula"><strong>Reactive power</strong><code>Qi = Vi Σ Vj(Gij sinθij − Bij cosθij)</code></div>
+          <div class="formula"><strong>State count</strong><code>nstate = 2NPQ + NPV</code></div>
+        </div>
+        <h3>Common mistakes</h3><ul class="mistakes">
+          <li>Using branch impedance where branch admittance is required; calculate <code>yij = 1/Zij</code> first.</li>
+          <li>Forgetting the minus sign in an off-diagonal Ybus element.</li>
+          <li>Adding a nonexistent connection as a non-zero off-diagonal term.</li>
+          <li>Forgetting that Ybus is sparse because each bus has few neighbours.</li>
+          <li>Using <code>δi + δj</code> instead of the angle difference <code>θij = δi − δj</code>.</li>
+          <li>Including the slack-bus voltage in the iterative state vector even though it is specified.</li>
+          <li>Confusing the unknown PV reactive injection with an unknown voltage-state variable.</li>
+        </ul>
+        <p class="source-list">Lecture source: <em>L3 Power Flow Model_SV(1)</em>, slides 4–43. Explanations and practice questions are original; the three-bus values are taken from the lecture's worked network.</p>
+      </section>
+      <div class="lesson-nav"><a href="lecture-01.html">← Previous: Week 1</a><a href="lecture-03.html">Next: Week 3 · Newton–Raphson →</a></div>
+      <button id="complete" data-lesson="kie4004-week-02" type="button">Mark lesson complete</button>
+      <footer>Engineering Academy · KIE4004 Power Systems · Completion is stored locally in this browser.</footer>
+    </article>
+  </div>
+</main>
+<script src="../assets/app.js"></script><script src="../assets/lesson.js"></script>
+<script>
+(() => {
+  const val=id=>Number(document.getElementById(id).value);
+  const out=document.getElementById("ybusout"), note=document.getElementById("ybusnote");
+  function render(){
+    const x12=val("x12"), x13=val("x13"), x23=val("x23");
+    const connected=document.getElementById("open23").value==="connected";
+    if(!(x12>0&&x13>0&&x23>0)){out.textContent="Enter positive reactances.";return;}
+    const b12=1/x12, b13=1/x13, b23=connected?1/x23:0;
+    const m=[[-b12-b13,b12,b13],[b12,-b12-b23,b23],[b13,b23,-b13-b23]];
+    const fmt=n=>(n>=0?" ":"")+n.toFixed(2);
+    out.textContent="Ybus = j × [ "+m[0].map(fmt).join("   ")+"\n          "+m[1].map(fmt).join("   ")+"\n          "+m[2].map(fmt).join("   ")+" ]";
+    note.textContent="Branch admittances: y12 = −j"+b12.toFixed(2)+", y13 = −j"+b13.toFixed(2)+", y23 = "+(connected?"−j"+b23.toFixed(2):"0 (open circuit)")+". Off-diagonal Ybus terms are −yij.";
+  }
+  ["x12","x13","x23","open23"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+  render();
+})();
+</script>
+</body></html>
