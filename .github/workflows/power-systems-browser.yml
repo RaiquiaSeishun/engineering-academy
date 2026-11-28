@@ -1,9 +1,10 @@
-name: Power Systems browser tests
+name: Engineering Academy browser tests
 on:
   push:
     branches: [main]
     paths:
       - 'power-systems/**'
+      - 'energy-utilization/**'
       - 'assets/**'
       - 'index.html'
       - 'tests/**'
@@ -26,7 +27,7 @@ jobs:
           python-version: '3.12'
       - run: pip install pytest playwright
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - run: pytest -v --junitxml=browser-results.xml tests/test_power_systems_browser.py
+      - run: pytest -v --junitxml=browser-results.xml tests
         env:
           EA_BROWSER: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4

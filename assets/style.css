@@ -112,3 +112,7 @@ code{background:var(--soft);border-radius:4px;padding:1px 4px}
 .lesson-content mjx-container:not([display="true"]){max-width:100%;overflow-x:auto;overflow-y:hidden}
 @media(max-width:850px){.lesson-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.cols-2,.cols-3,.stats,.controls,.formula-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep MathJax quiz questions and feedback contained on small screens. */
+.quiz{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.quiz legend,.feedback{max-width:100%;overflow-wrap:anywhere}
