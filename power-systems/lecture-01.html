@@ -140,7 +140,7 @@
             <div class="output"><small>Active power</small><strong id="p3out">7.33 kW</strong></div>
             <div class="output"><small>Reactive power</small><strong id="q3out">4.54 kVAr</strong></div>
           </div>
-          <p class="muted" id="p3note" aria-live="polite">S = √3 Vline Iline. P = S × pf. Q = S × sin(cos⁻¹ pf).</p>
+          <div class="equation" id="p3note" aria-live="polite">\[S=\sqrt{3}V_{LL}I_L,\quad P=S\,\mathrm{pf},\quad Q=S\sin(\cos^{-1}(\mathrm{pf}))\]</div>
         </div>
         <div class="simulator">
           <h3>Refer the same transformer impedance to either side</h3>
@@ -264,12 +264,26 @@
 (() => {
   const get = id => Number(document.getElementById(id).value);
   const put = (id, value) => { document.getElementById(id).textContent = value; };
+  const putMath = (id, tex) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    if (window.MathJax?.typesetClear) window.MathJax.typesetClear([element]);
+    element.innerHTML = "\\[" + tex.replace(/&/g, "&amp;") + "\\]";
+    if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([element]);
+  };
   function threePhase() {
     const v=get("vline"), i=get("iline"), pf=get("pf");
     if (!(v>0 && i>=0 && pf>=0 && pf<=1)) { put("p3note","Enter V > 0, I ≥ 0 and a power factor between 0 and 1."); return; }
     const s=Math.sqrt(3)*v*i, p=s*pf, q=s*Math.sqrt(Math.max(0,1-pf*pf));
     put("s3out",(s/1000).toFixed(2)+" kVA"); put("p3out",(p/1000).toFixed(2)+" kW"); put("q3out",(q/1000).toFixed(2)+" kVAr");
-    put("p3note","S = √3 × "+v+" × "+i+" = "+s.toFixed(1)+" VA. P = S × pf; Q = S × sin(cos⁻¹ pf).");
+    putMath("p3note",
+      "\\begin{aligned}" +
+      "S &= \\sqrt{3}\\,V_{LL}I_L = \\sqrt{3}\\times " + v + "\\times " + i +
+      " = " + s.toFixed(1) + "\\,\\mathrm{VA} = " + (s/1000).toFixed(2) + "\\,\\mathrm{kVA} \\\\" +
+      "P &= S\\times \\mathrm{pf} = " + (p/1000).toFixed(2) + "\\,\\mathrm{kW} \\\\" +
+      "Q &= S\\sin(\\cos^{-1}(\\mathrm{pf})) = " + (q/1000).toFixed(2) + "\\,\\mathrm{kVAr}" +
+      "\\end{aligned}"
+    );
   }
   function transformer() {
     const vlv=get("vlv"), vhv=get("vhv"), xlv=get("xlv"), skva=get("sbase");
