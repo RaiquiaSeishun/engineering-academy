@@ -5,7 +5,7 @@ from test_power_systems_browser import base, browser, page
 
 DISPLAY = [4, 0, 1, 5, 5, 6, 6, 5, 1]
 FORMULA = [6, 1, 3, 6, 6, 6, 8, 8, 5]
-QUIZZES = [6, 6, 7, 7, 8, 8, 8, 8, 8]
+QUIZZES = [7, 7, 8, 8, 9, 9, 9, 9, 9]
 LABS = [1, 1, 1, 1, 1, 1, 1, 2, 1]
 
 
@@ -69,6 +69,24 @@ def test_eeu_quizzes_labs_navigation(page, base, lecture):
                 assert fb.locator("mjx-merror, [data-mjx-error]").count() == 0
             else:
                 expect(fb).to_have_text(source)
+    experiment = page.locator("[data-guided-experiment]")
+    expect(experiment).to_have_count(1)
+    predict = experiment.locator("[data-predict-check]")
+    feedback = experiment.locator("[data-predict-feedback]")
+    predict.click()
+    expect(feedback).to_contain_text("Choose a prediction")
+    correct = experiment.locator(f'input[type="radio"][value="{experiment.get_attribute("data-answer")}"]')
+    wrong = experiment.locator('input[type="radio"]:not([value="' + experiment.get_attribute("data-answer") + '"])').first
+    wrong.check()
+    predict.click()
+    expect(feedback).to_have_class("feedback bad")
+    correct.check()
+    predict.click()
+    expect(feedback).to_have_class("feedback good")
+    expect(page.locator("#prerequisites")).to_be_attached()
+    expect(page.locator("#source-depth")).to_be_attached()
+    expect(page.locator("#connections a")).to_have_count(2)
+    expect(page.locator("#worked .guided-solution details")).to_have_count(3)
     for form in page.locator(".simulator form").all():
         prefix = form.get_attribute("id").removesuffix("-form")
         result = page.locator("#" + prefix + "-out") if page.locator("#" + prefix + "-out").count() else page.locator("#lab-output")

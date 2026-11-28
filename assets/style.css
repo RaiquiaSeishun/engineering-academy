@@ -116,3 +116,17 @@ code{background:var(--soft);border-radius:4px;padding:1px 4px}
 /* Keep MathJax quiz questions and feedback contained on small screens. */
 .quiz{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .quiz legend,.feedback{max-width:100%;overflow-wrap:anywhere}
+
+
+/* Reusable guided-lab layer: predict first, then test the existing simulator. */
+.guided-experiment{margin:16px 0 4px;padding:14px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;background:var(--panel);min-width:0;max-width:100%}
+.guided-experiment h3{margin:5px 0 8px}
+.experiment-kicker{margin:0;color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.experiment-question{border:0;padding:0;margin:12px 0;min-width:0}
+.experiment-question legend{font-weight:700;margin-bottom:7px;max-width:100%;overflow-wrap:anywhere}
+.experiment-steps{padding-left:22px;margin:12px 0}
+.experiment-steps li{margin:7px 0}
+.guided-solution{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.guided-solution h3{margin-top:0}
+.guided-solution details{margin:8px 0}
+.guided-experiment mjx-container,.guided-solution mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}

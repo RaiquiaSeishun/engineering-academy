@@ -17,7 +17,7 @@
       feedback.className = "feedback " + (correct ? "good" : "bad");
       // If feedback includes TeX, render it after the shared MathJax loader starts.
       const mj = window.MathJax;
-      if (feedback.textContent.includes("\\(") && mj?.startup?.promise) {
+      if ((feedback.textContent.includes("\\(") || feedback.textContent.includes("\\[")) && mj?.startup?.promise) {
         mj.startup.promise.then(() => mj.typesetPromise([feedback])).catch(console.warn);
       }
     });
