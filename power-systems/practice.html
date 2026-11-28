@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power Systems study centre | Engineering Academy</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header><a href="../index.html">Engineering Academy</a><button id="theme" type="button">Toggle theme</button></header>
+<main>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Academy</a> / Power Systems / Study centre</nav>
+  <h1>Power Systems study centre</h1>
+  <p><a href="lecture-01.html#quiz">Week 1 practice</a> · <a href="#revision">Topic revision</a> · <a href="glossary.html">Glossary</a></p>
+
+  <div id="assessments" data-power-study>
+    <section class="panel" aria-labelledby="assessments-title">
+      <h2 id="assessments-title">Cumulative practice and mock exam</h2>
+      <p>The untimed quiz samples Weeks 1–8 and offers hints and immediate feedback. The original 25-minute mock exam samples the same weeks, with more marks for Week 1. It has 12 parts worth 27 marks, with marks awarded per part. Feedback and solutions appear after submission or expiry.</p>
+      <p>The exam clock starts when you open the mock and keeps running while you browse or reload this tab.</p>
+      <div class="btn-row">
+        <button type="button" data-start-practice>Start cumulative quiz</button>
+        <button type="button" data-start-exam>Start mock exam</button>
+        <button type="button" data-review-exam hidden>Review last mock exam</button>
+      </div>
+      <noscript><p>Enable JavaScript to use the quiz, mock exam and review schedule.</p></noscript>
+    </section>
+    <section class="panel" data-centre-exam aria-labelledby="exam-title" hidden>
+      <h2 id="exam-title" data-assessment-title tabindex="-1">Power Systems mock exam</h2>
+      <div class="assessment-stack" data-assessment-body></div>
+    </section>
+    <section class="panel" data-centre-practice aria-labelledby="practice-title" hidden>
+      <h2 id="practice-title" tabindex="-1">Practice</h2>
+      <div class="assessment-stack" data-topic-questions></div>
+    </section>
+  </div>
+
+  <section class="panel" id="revision">
+    <h2>Topic mastery and revision</h2>
+    <p>Lecture completion is recorded in the catalogue. This view uses your first submissions, question difficulty and hints. Two unaided application or exam successes spaced at the scheduled intervals demonstrate mastery.</p>
+    <p role="status" data-evidence-notice></p>
+    <div data-topic-revision></div>
+  </section>
+</main>
+<script src="../assets/app.js"></script>
+<script type="module" src="../assets/power-study.mjs"></script>
+</body>
+</html>

@@ -1,7 +1,6 @@
 """Regression tests for all nine KIE4028 pages, using the actual site and shared fixtures."""
 import pytest
 from playwright.sync_api import expect
-from test_power_systems_browser import base, browser, page
 
 DISPLAY = [4, 0, 1, 5, 5, 6, 6, 5, 1]
 FORMULA = [6, 1, 3, 6, 6, 6, 8, 8, 5]
@@ -81,9 +80,9 @@ def test_eeu_quizzes_labs_navigation(page, base, lecture):
             first.evaluate("(e)=>{e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}))}")
         else:
             first.fill(first.get_attribute("max"))
-        expect(result).not_to_have_text(initial)
+        expect(result).not_to_have_text(initial, use_inner_text=True)
         form.locator('button[type="reset"]').click()
-        expect(result).to_have_text(initial)
+        expect(result).to_have_text(initial, use_inner_text=True)
     for link in page.locator(".lesson-nav a").all():
         assert page.request.get(link.evaluate("(e)=>e.href")).ok
     assert_no_raw_math(page)

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power Systems glossary | Engineering Academy</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/math.js" defer></script>
+</head>
+<body>
+<header><a href="../index.html">Engineering Academy</a><button id="theme" type="button">Toggle theme</button></header>
+<main>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Academy</a> / Power Systems / Glossary</nav>
+  <h1>Power Systems glossary</h1>
+  <p>Definitions for Week 1 and its connections to later lessons.</p>
+  <section class="panel glossary" aria-label="Engineering terms">
+    <dl>
+      <dt id="active-power">Active power</dt>
+      <dd>Average rate at which a load receives energy, measured in watts (W). <a href="lecture-01.html#complex">Complex power</a></dd>
+      <dt id="admittance">Admittance</dt>
+      <dd>The reciprocal of impedance, measured in siemens (S). The bus admittance matrix expresses how bus voltages produce injected currents. <a href="lecture-02.html#ybus">Network matrix</a></dd>
+      <dt id="apparent-power">Apparent power</dt>
+      <dd>Magnitude of complex power, measured in volt-amperes (VA). It combines the effects of active and reactive power on equipment current. <a href="lecture-01.html#complex">Complex power</a></dd>
+      <dt id="impedance">Impedance</dt>
+      <dd>The complex ratio of voltage to current at a stated frequency, measured in ohms (Ω). Its real part is resistance and its imaginary part is reactance. <a href="lecture-01.html#transformer">Transformer model</a></dd>
+      <dt id="line-voltage">Line-to-line voltage</dt>
+      <dd>Voltage between two line conductors. In a balanced star system its magnitude is \(\sqrt{3}\) times line-to-neutral voltage. <a href="lecture-01.html#three-phase">Line and phase quantities</a></dd>
+      <dt id="per-unit">Per-unit</dt>
+      <dd>A dimensionless ratio of an actual quantity to a chosen base of the same kind. 1 pu equals the base. <a href="lecture-01.html#per-unit">Base choices</a></dd>
+      <dt id="phasor">Phasor</dt>
+      <dd>A complex representation of a sinusoid at a fixed frequency, usually using RMS magnitude and an angle relative to a reference. <a href="lecture-01.html#three-phase">Phasor difference in star</a></dd>
+      <dt id="power-factor">Power factor</dt>
+      <dd>Ratio of active power to apparent power. In the sinusoidal load model it is the cosine of the voltage–current phase difference. Leading or lagging identifies the direction of that phase difference. <a href="lecture-01.html#labs">Waveform experiment</a></dd>
+      <dt id="reactive-power">Reactive power</dt>
+      <dd>Imaginary part of complex power, measured in vars. It describes oscillatory energy exchange in sinusoidal steady state. For loads, lagging current gives positive reactive power and leading current gives negative reactive power. <a href="lecture-01.html#complex">Sign convention</a></dd>
+      <dt id="referred-impedance">Referred impedance</dt>
+      <dd>Equivalent impedance seen from another transformer winding. The ohmic value scales with the squared voltage ratio. <a href="lecture-01.html#transformer">Transformer referral</a></dd>
+      <dt id="rms">Root mean square (RMS)</dt>
+      <dd>Square root of the time average of a waveform squared. An RMS current equals the DC current that produces the same average power in a resistor. <a href="lecture-01.html#outcomes">Prerequisite refresher</a></dd>
+    </dl>
+  </section>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>
