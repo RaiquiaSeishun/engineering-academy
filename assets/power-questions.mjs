@@ -238,9 +238,57 @@ export const bank = {
       return { prompt: `In a swing-curve step, the rotor angle is ${angle}°, the previous increment was ${previous}° and the new acceleration term contributes −${accel}° to the increment. Find the next angle.`,
         answer, solution: `The new increment is ${previous}° − ${accel}° = ${increment.toFixed(1)}°. Add it to ${angle}° to get ${answer.toFixed(1)}°. The increment remains positive.` };
     }
+  },
+  ybusRule: {
+    topic: "ybus", level: "Concept", type: "single", marks: 1,
+    prompt: "A direct branch between buses 2 and 3 is opened. Which Ybus change is correct?",
+    options: { direct: "Y23 and Y32 become zero, and the branch admittance is removed from Y22 and Y33.", offdiag: "Only Y23 and Y32 change; the diagonal entries remain unchanged.", path: "Y23 and Y32 remain nonzero because buses 2 and 3 still connect through bus 1." },
+    answer: "direct", distractors: { offdiag: "diagonal", path: "diagonal" }, mistake: "diagonal",
+    hints: ["Separate a direct branch from an indirect path through another bus.", "The diagonal sums incident admittances; an off-diagonal entry represents one direct connection."],
+    solution: "An off-diagonal Ybus entry is the negative of the direct branch admittance. Opening that branch makes both symmetric off-diagonal entries zero and removes its admittance from the two endpoint diagonals."
+  },
+  newtonRefresh: {
+    topic: "newton", level: "Concept", type: "single", marks: 1,
+    prompt: "After a Newton–Raphson correction changes the voltage state, what is required before the next correction?",
+    options: { recalculate: "Recalculate the power mismatches and the Jacobian at the updated state.", reuse: "Reuse the old Jacobian and the old mismatch.", freeze: "Update the mismatch but keep the Jacobian fixed for every iteration." },
+    answer: "recalculate", distractors: { reuse: "newton", freeze: "newton" }, mistake: "newton",
+    hints: ["The Jacobian is a local sensitivity evaluated at a particular state.", "The next state is a new linearisation point."],
+    solution: "Full Newton–Raphson recalculates both the nonlinear power mismatches and every Jacobian entry at the updated voltage angles and magnitudes."
+  },
+  swingDirection: {
+    topic: "swing", level: "Concept", type: "single", marks: 1,
+    prompt: "In the generator convention, what does negative accelerating power mean?",
+    options: { decel: "Rotor speed deviation is driven downward; the rotor angle itself remains continuous.", jump: "The rotor angle instantly jumps backwards at the switching instant.", reverse: "The rotor immediately rotates backwards in absolute speed." },
+    answer: "decel", distractors: { jump: "balance", reverse: "balance" }, mistake: "balance",
+    hints: ["Accelerating power is the difference between mechanical input and electrical output.", "A negative acceleration changes speed; it does not create an instantaneous angle jump."],
+    solution: "Negative accelerating power gives negative relative angular acceleration. It reduces the rotor's speed deviation; the absolute rotor speed can still be close to synchronous speed and the angle remains continuous."
+  },
+  stiffnessEquilibrium: {
+    topic: "stiffness", level: "Concept", type: "single", marks: 1,
+    prompt: "For Pe = Pmax sin δ with Pm below Pmax, which equilibrium has positive synchronising stiffness?",
+    options: { lower: "The lower-angle equilibrium, where the power-angle curve has positive slope.", upper: "The upper-angle equilibrium, where the power-angle curve has negative slope.", both: "Both equilibria have positive slope." },
+    answer: "lower", distractors: { upper: "slope", both: "slope" }, mistake: "slope",
+    hints: ["Synchronising stiffness is dPe/dδ at the operating point.", "Differentiate the sine curve and compare the cosine sign below and above 90°."],
+    solution: "Ps = Pmax cos δ. The lower equilibrium lies below 90° and has positive stiffness; the upper equilibrium lies above 90° and has negative stiffness in the classical model."
+  },
+  areaEnergy: {
+    topic: "area", level: "Concept", type: "single", marks: 1,
+    prompt: "What physical balance is expressed by equal accelerating and decelerating areas at the first turning point?",
+    options: { energy: "The kinetic energy gained during acceleration is removed during deceleration.", power: "Mechanical and electrical power are equal at every instant.", angle: "The rotor returns to its initial angle at the first turning point." },
+    answer: "energy", distractors: { power: "area", angle: "area" }, mistake: "area",
+    hints: ["The swing equation can be multiplied by rotor speed and integrated over angle.", "The signed area is proportional to the change in rotor kinetic energy."],
+    solution: "The accelerating area adds kinetic energy to the rotor and the decelerating area removes it. Equality is an energy statement, not an assertion that the powers are equal at every instant."
+  },
+  recurrenceIndex: {
+    topic: "recurrence", level: "Concept", type: "single", marks: 1,
+    prompt: "When calculating the next swing-curve increment, which angle is used to evaluate accelerating power?",
+    options: { previous: "The already known angle at the beginning of the interval, δn−1.", next: "The unknown next angle, δn.", initial: "The initial angle, δ0, for every interval." },
+    answer: "previous", distractors: { next: "update", initial: "update" }, mistake: "update",
+    hints: ["The recurrence is explicit: it uses information already known at the start of the interval.", "Evaluate Pa,n−1 from δn−1 before updating Δδn and δn."],
+    solution: "The step-by-step method evaluates accelerating power at the beginning of the interval using the known previous angle. It then updates the increment and finally the new angle."
   }
 };
 
 export const weekOne = ["meaning", "losses", "sign", "star", "order", "apparent", "reactive", "referral", "lossApplication", "baseChange"];
-export const cumulative = ["losses", "apparent", "reactive", "referral", "baseChange", "network", "newton", "decoupled", "decoupledStep", "swing", "stiffness", "area", "recurrence"];
+export const cumulative = ["losses", "apparent", "reactive", "referral", "baseChange", "ybusRule", "network", "newtonRefresh", "newton", "decoupled", "decoupledStep", "swingDirection", "swing", "stiffnessEquilibrium", "stiffness", "areaEnergy", "area", "recurrenceIndex", "recurrence"];
 export const mock = ["lossApplication", "apparent", "reactive", "baseChange", "referral", "network", "newton", "decoupledStep", "swing", "stiffness", "area", "recurrence"];

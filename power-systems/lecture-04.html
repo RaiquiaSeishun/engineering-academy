@@ -24,6 +24,7 @@
         <ul><li>Explain the approximate decoupling between active power and angle, and reactive power and voltage magnitude.</li><li>Identify which Jacobian blocks are neglected in the decoupled method.</li><li>Explain the additional assumptions that produce the fast-decoupled method.</li><li>Form and reuse the reduced susceptance matrices B′ and B″.</li><li>Recalculate power mismatches at every iteration while keeping the approximate matrices fixed.</li></ul>
         <span class="slide-ref">Source: slides 2–7</span>
       </section>
+<details class="callout"><summary>Prerequisite check · The four Newton Jacobian blocks</summary><p>Week 3 defines \(H=\partial P/\partial\delta\), \(N=\partial P/\partial V\), \(J=\partial Q/\partial\delta\) and \(L=\partial Q/\partial V\). Fast-decoupled power flow keeps the dominant \(P\! -\! \delta\) and \(Q\! -\! V\) couplings and approximates their matrices using network susceptances.</p><p><a href="lecture-03.html#powerflow">Review the Newton–Raphson Jacobian</a> before simplifying it.</p></details>
       <section class="panel" id="intuition"><p class="section-kicker">1 · Physical intuition</p><h2>Why can power flow be decoupled?</h2>
         <p>For a typical transmission line, the series reactance is much larger than the resistance (<code>X ≫ R</code>). A small change in active power is therefore strongly associated with a change in the voltage-angle difference, while its effect on voltage magnitude is relatively small. Similarly, reactive-power changes are more strongly associated with voltage-magnitude changes than with angle changes.</p>
         <div class="diagram">
@@ -36,7 +37,7 @@
         </div>
         <div class="callout"><strong>Key approximation</strong>Ignore the weaker cross-couplings: active-power mismatch caused by voltage-magnitude changes, and reactive-power mismatch caused by angle changes.</div>
         <span class="slide-ref">Source: slides 3–5</span>
-      </section>
+      <p>The approximation is strongest for a transmission network with small angle differences, voltage magnitudes near 1 pu and line reactance much larger than resistance. It is less reliable in high-R/X distribution networks, under heavy loading, or when voltage magnitudes depart substantially from nominal. A fast iteration is not automatically a better physical model.</p></section>
       <section class="panel" id="decoupled"><p class="section-kicker">2 · First simplification</p><h2>Drop the weak cross-coupling blocks</h2>
         <p>Newton–Raphson power flow uses the block Jacobian</p>
         <div class="equation">\[\begin{bmatrix}\Delta P\\\Delta Q\end{bmatrix}\approx\begin{bmatrix}H&amp;N\\J&amp;L\end{bmatrix}\begin{bmatrix}\Delta\delta\\\Delta V\end{bmatrix}\]</div>
@@ -64,7 +65,7 @@
         <p>So the first updated state is approximately <code>δ₂¹ = −0.1181 rad</code>, <code>δ₃¹ = 0.0581 rad</code>, <code>V₂¹ = 0.8954 pu</code>. The lecture prints 0.8959 pu; the exact scalar division gives 0.8954 pu. The simulator below uses the evaluated value.</p>
         <div class="callout warning"><strong>Cross-check against slide 13</strong>The second-iteration voltage correction must use the new reactive-power mismatch and the current <code>V₂</code>. The slide appears to carry over the first-iteration <code>−0.68/1.0</code> term, repeating the previous correction. Using the displayed second-iteration mismatch <code>ΔQ₂ = −0.1583</code> and <code>V₂ = 0.8959</code> gives <code>ΔV₂ ≈ −0.0272 pu</code>, not −0.1046 pu. The second-iteration angle corrections also need to be recomputed from the displayed mismatch vector and B′.</div>
         <span class="slide-ref">Source: slides 8–14</span>
-      </section>
+      <details class="worked" data-worked-steps><summary>Reproduce the first fast-decoupled correction step by step</summary><ol class="step-list"><li data-worked-step tabindex="-1"><strong>Separate the state variables by bus type.</strong> Bus 1 is slack, bus 2 is PQ and bus 3 is PV. Both non-slack angles are unknown, but only the PQ-bus voltage magnitude is unknown. Therefore \\(B'\\) is 2×2 and \\(B''\\) is 1×1: <div class="matrix">\\[\\mathbf B'=\\begin{bmatrix}-6.5&amp;4\\\\4&amp;-9\\end{bmatrix},\\qquad \\mathbf B''=\\begin{bmatrix}-6.5\\end{bmatrix}\\]</div></li><li data-worked-step tabindex="-1"><strong>Apply the active-power/angle correction.</strong> At the flat start, \\(\\Delta P_2=-1.0\\), \\(\\Delta P_3=1.0\\), and the voltage divisors are 1.0 and 1.005 pu. Solving \\(\\Delta\\delta=-[B']^{-1}(\\Delta P/|V|)\\) gives \\(\\Delta\\delta_2\\approx-0.1181\\) rad and \\(\\Delta\\delta_3\\approx0.0581\\) rad.</li><li data-worked-step tabindex="-1"><strong>Apply the reactive-power/voltage correction.</strong> The PQ-bus mismatch is \\(\\Delta Q_2=-0.68\\) pu and \\(V_2=1.0\\) pu. Thus \\(\\Delta V_2=-[-6.5]^{-1}(-0.68/1.0)\\approx-0.1046\\) pu, so \\(V_2^{(1)}\\approx0.8954\\) pu. The voltage correction is negative, as expected for a negative reactive-power mismatch in this case.</li></ol><div class="btn-row"><button type="button" data-reveal-step hidden>Reveal step 1</button><button type="button" data-reset-steps hidden>Hide all steps</button></div></details></section>
       <section class="panel" id="simulator"><p class="section-kicker">Interactive laboratory</p><h2>Step through the fast-decoupled iterations</h2>
         <div class="simulator">
           <p class="muted">The fixed B′ and B″ matrices below are taken from the lecture's three-bus example. The simulator recalculates P and Q mismatches at the current state before every correction.</p>
@@ -84,7 +85,9 @@
           <div class="iteration-log" id="fd-log" aria-live="polite">Initial state: δ₂ = 0, δ₃ = 0, V₂ = 1 pu. Press “Next iteration”.</div>
           <p id="fd-status" class="muted" aria-live="polite">The matrices B′ and B″ remain fixed. Only the mismatch vector and voltage divisors are updated.</p>
         </div>
-      </section>
+      
+<form class="simulator" id="fd-experiment" data-guided-sequence><h3>Guided experiment · Freeze the reduced matrices</h3><p>The simulator above uses the lecture's fixed B′ and B″ matrices. It recalculates nonlinear power mismatches and voltage divisors at each new state, but it does not rebuild those two matrices.</p><div data-stage data-next-label="Observe the model"><h4 tabindex="-1">Predict</h4><p>After one fast-decoupled iteration, what should happen to B′ and B″?</p><div class="control"><label for="fd-experiment-prediction">Your prediction</label><select id="fd-experiment-prediction" data-prediction><option value="">Choose a prediction</option><option value="fixed">The reduced matrices stay fixed; only mismatches and voltage divisors update.</option><option value="rebuild">Both matrices are rebuilt from the full Jacobian every iteration.</option><option value="zero">The matrices are discarded after the first iteration.</option></select></div></div><div data-stage hidden data-next-label="Explain the result"><h4 tabindex="-1">Observe one update</h4><p>Press <strong>Next iteration</strong>. Compare the new \(\Delta P_2,\Delta P_3,\Delta Q_2\) with their initial values. The voltage angles and \(V_2\) change, so the mismatch vector changes even though the reduced matrices are unchanged.</p></div><div data-stage hidden><h4 tabindex="-1">Explain the trade-off</h4><p>Fast-decoupled power flow saves work by reusing approximate matrices. It may need more iterations than Newton–Raphson, and the approximation can deteriorate when resistance is significant or the network is heavily stressed. Run to convergence, then compare the iteration history with Week 3's full Newton method.</p><button type="button" data-previous>Back to observation</button></div><p class="muted" data-stage-status></p><div class="btn-row"><button type="button" data-next hidden>Next step</button><button type="reset" data-reset hidden>Reset experiment</button></div><noscript><p>Use the written prediction and explanation with the simulator above; guided controls require JavaScript.</p></noscript></form>
+</section>
       <section class="panel" id="compare"><p class="section-kicker">5 · Method comparison</p><h2>Newton–Raphson versus fast decoupled</h2>
         <div class="table-wrap"><table>
           <thead><tr><th>Feature</th><th>Newton–Raphson</th><th>Fast decoupled</th></tr></thead>
@@ -100,6 +103,7 @@
         <span class="slide-ref">Source: slides 2, 7</span>
       </section>
       <section class="panel" id="quiz"><p class="section-kicker">Progressive retrieval practice</p><h2>Check your understanding</h2>
+<div class="assessment-stack" data-power-practice data-topics="decoupled"></div><p role="status" data-evidence-notice></p><p><a href="practice.html#revision">Review your topic mastery and next revision dates</a></p>
         <div class="quiz-list">
           <div class="quiz" data-quiz data-answer="a" data-correct="Correct. Active power is mainly coupled to voltage angle in the transmission-network approximation." data-explain="The approximate pairings are ΔP with Δδ, and ΔQ with ΔV.">
             <p>1 · Which state change is most strongly associated with a real-power mismatch?</p><div class="options">
@@ -155,6 +159,7 @@
         </ul>
         <p class="source-list">Lecture source: <em>L5 Power Flow Analysis using Fast Decoupled Method</em>, slides 2–15. The three-bus iteration is recalculated from the slide's stated B′, B″ and mismatch values; source arithmetic inconsistencies are identified in the worked example.</p>
       </section>
+      <section id="connections"><p class="section-kicker">Connect the ideas</p><h2>Two ways to solve the same power-flow model</h2><p>Newton–Raphson updates a full Jacobian at every iteration. Fast-decoupled power flow uses the same power mismatches but exploits the approximate independence of active power from voltage magnitude and reactive power from angle. The solved operating point then becomes the starting condition for the stability topics in Weeks 5–8.</p><ol><li><a href="lecture-03.html#powerflow">Review the full Jacobian</a>.</li><li><a href="#fast">Understand the fixed B matrices</a>.</li><li><a href="lecture-05.html#derive">Move from steady-state power flow to rotor dynamics</a>.</li></ol></section>
       <div class="lesson-nav"><a href="lecture-03.html">← Previous: Week 3</a><a href="lecture-05.html">Next: Week 5 →</a></div>
       <button id="complete" data-lesson="kie4004-week-04" type="button">Mark lesson complete</button>
       <footer>Engineering Academy · KIE4004 Power Systems · Completion is stored locally in this browser.</footer>
@@ -203,4 +208,5 @@
   reset();
 })();
 </script>
+<script type="module" src="../assets/power-lesson.mjs"></script>
 </body></html>

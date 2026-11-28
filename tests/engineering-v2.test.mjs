@@ -123,6 +123,10 @@ test("topics have evidence-bearing questions and exam marks match the study cent
       for (const code of [item.mistake, ...Object.values(item.distractors ?? {})].filter(Boolean)) assert.ok(mistakes[code]);
     }
   }
+  for (const topic of ["ybus", "newton", "swing", "stiffness", "area", "recurrence"]) {
+    assert.ok(Object.values(bank).some((item) => item.topic === topic && item.level === "Concept"),
+      `Missing concept-level retrieval for ${topic}`);
+  }
   assert.deepEqual(new Set(cumulative.map((id) => bank[id].topic)), new Set(Object.keys(topics)));
   assert.deepEqual(new Set(mock.map((id) => bank[id].topic)), new Set(Object.keys(topics)));
   for (const topic of Object.keys(topics)) assert.ok(Object.values(bank).some((item) =>

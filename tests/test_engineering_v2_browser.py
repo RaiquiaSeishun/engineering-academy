@@ -4,7 +4,7 @@ from urllib.parse import urldefrag
 
 from playwright.sync_api import expect
 
-from test_power_systems_browser import visit
+from test_power_systems_browser import visit, wait_for_lesson_layout
 
 
 def open_study(page, base, fragment=""):
@@ -154,7 +154,7 @@ def test_cumulative_matrix_and_spaced_review(page, base):
     day = 86400000
     open_study(page, base)
     page.get_by_role("button", name="Start cumulative quiz").click()
-    expect(page.locator("[data-topic-questions] fieldset")).to_have_count(13)
+    expect(page.locator("[data-topic-questions] fieldset")).to_have_count(19)
     matrix = page.locator("[data-topic-questions] fieldset").filter(has_text="coefficient of j")
     branch, shunt = map(int, re.findall(r"−j(\d+)", matrix.locator("legend").inner_text()))
     for (row, col), number in zip(((1, 1), (1, 2), (2, 1), (2, 2)), [-branch - shunt, branch, branch, -branch]):
@@ -246,3 +246,36 @@ def test_v2_navigation_glossary_and_mobile(page, base):
             page.goto(url + "#" + anchor)
             assert page.locator("#" + anchor).count() == 1
             page.goto(base + "power-systems/lecture-01.html")
+
+
+@pytest.mark.parametrize("week", [2, 3, 4])
+def test_v2_lesson_guided_practice_and_progressive_worked_steps(page, base, week):
+    visit(page, base, week)
+    wait_for_lesson_layout(page)
+    practice = page.locator("[data-power-practice]")
+    expect(practice.locator("fieldset")).to_have_count(2)
+    first = practice.locator("fieldset").first
+    first.get_by_role("radio").first.check()
+    first.get_by_role("button", name="Check answer").click()
+    expect(first.get_by_role("status")).not_to_be_empty()
+    worked = page.locator("details[data-worked-steps]").first
+    worked.locator("summary").click()
+    steps = worked.locator("[data-worked-step]")
+    expect(steps).not_to_be_empty()
+    expect(worked.locator("[data-worked-step]:visible")).to_have_count(0)
+    worked.get_by_role("button", name=re.compile("Reveal step")).click()
+    expect(worked.locator("[data-worked-step]:visible")).to_have_count(1)
+    worked.get_by_role("button", name="Hide all steps").click()
+    expect(worked.locator("[data-worked-step]:visible")).to_have_count(0)
+    guided = page.locator("[data-guided-sequence]")
+    prediction = guided.locator("[data-prediction]")
+    next_step = guided.locator("[data-next]")
+    expect(next_step).to_be_disabled()
+    prediction.select_option(index=1)
+    expect(next_step).to_be_enabled()
+    next_step.click()
+    next_step.click()
+    guided.locator("[data-previous]").click()
+    guided.locator("[data-reset]").click()
+    expect(prediction).to_have_value("")
+    expect(next_step).to_be_disabled()
