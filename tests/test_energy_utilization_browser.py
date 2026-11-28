@@ -85,8 +85,14 @@ def test_eeu_quizzes_labs_navigation(page, base, lecture):
     expect(feedback).to_have_class("feedback good")
     expect(page.locator("#prerequisites")).to_be_attached()
     expect(page.locator("#source-depth")).to_be_attached()
-    expect(page.locator("#connections a")).to_have_count(2)
+    assert page.locator("#connections a").count() >= 2
+    for link in page.locator("#connections a").all():
+        assert page.request.get(link.evaluate("(e)=>e.href")).ok
     expect(page.locator("#worked .guided-solution details")).to_have_count(3)
+    correct_feedback = experiment.get_attribute("data-correct")
+    if r"\\(" in correct_feedback or r"\\[" in correct_feedback:
+        expect(feedback.locator("mjx-container").first).to_be_visible(timeout=15000)
+        assert feedback.locator("mjx-merror, [data-mjx-error]").count() == 0
     for form in page.locator(".simulator form").all():
         prefix = form.get_attribute("id").removesuffix("-form")
         result = page.locator("#" + prefix + "-out") if page.locator("#" + prefix + "-out").count() else page.locator("#lab-output")

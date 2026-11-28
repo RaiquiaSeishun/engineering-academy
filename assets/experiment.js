@@ -13,9 +13,14 @@
         return;
       }
 
+      window.MathJax?.typesetClear?.([feedback]);
       const correct = selected.value === lab.dataset.answer;
       feedback.textContent = correct ? lab.dataset.correct : lab.dataset.explain;
       feedback.className = "feedback " + (correct ? "good" : "bad");
+      const mj = window.MathJax;
+      if ((feedback.textContent.includes("\\(") || feedback.textContent.includes("\\[")) && mj?.startup?.promise) {
+        mj.startup.promise.then(() => mj.typesetPromise([feedback])).catch(console.warn);
+      }
     });
   });
 })();
