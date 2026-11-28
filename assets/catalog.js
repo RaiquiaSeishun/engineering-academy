@@ -13,5 +13,10 @@ window.SUBJECTS=[
   {id:"power-electronics",name:"Power Electronics",lessons:[]},
   {id:"control-systems",name:"Control Systems",lessons:[]},
   {id:"embedded-systems",name:"Embedded Systems",lessons:[]},
-  {id:"energy-utilization",name:"Electrical Energy Utilization",lessons:[]}
+  {id:"energy-utilization",name:"Electrical Energy Utilization",lessons:[
+    {id:"kie4028-week-01",title:"Week 1 · Introduction to electrical energy utilization",path:"energy-utilization/lecture-01.html"},
+    {id:"kie4028-week-02",title:"Week 2 · Energy Commission, acts, regulations & standards",path:"energy-utilization/lecture-02.html"},
+    {id:"kie4028-week-03",title:"Week 3 · Electrical installation: earthing, bonding & protection",path:"energy-utilization/lecture-03.html"},
+    {id:"kie4028-week-04",title:"Week 4 · Electrical installation and electricity consumption costs",path:"energy-utilization/lecture-04.html"}
+  ]}
 ];
