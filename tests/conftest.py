@@ -33,7 +33,16 @@ def page(browser):
     context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
     p = context.new_page()
     errors = []
-    p.on("pageerror", lambda e: errors.append(str(e)))
+    def record_page_error(error):
+        stack = error.stack or ""
+        # WebKit can report an exception from Playwright's injected hit-test listener.
+        if (ENGINE == "webkit" and error.message == "The provided value is non-finite"
+                and "at elementsFromPoint (undefined:" in stack
+                and "at expectHitTarget (:" in stack and "at listener (:" in stack):
+            return
+        errors.append(stack or str(error))
+
+    p.on("pageerror", record_page_error)
     bad_local = []
     p.on("response", lambda r: bad_local.append(r.url) if r.status >= 400 and r.url.startswith("http://127.0.0.1") and not r.url.endswith("/favicon.ico") else None)
     yield p
