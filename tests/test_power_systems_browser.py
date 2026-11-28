@@ -12,12 +12,19 @@ def visit(p, base, week):
     expect(p.locator("#complete")).to_be_visible()
     return p
 
+def wait_for_lesson_layout(page):
+    # Late MathJax rendering and font loads can move controls while the browser clicks.
+    page.wait_for_function("window.MathJax?.startup?.document", timeout=30000)
+    page.evaluate("async () => { await MathJax.startup.promise; await document.fonts.ready; }")
+
+
 def val(p, selector):
     return float(p.locator(selector).inner_text().split()[0])
 
 @pytest.mark.parametrize("week", range(1, 9))
 def test_quizzes_details_anchors_and_navigation(page, base, week):
     visit(page, base, week)
+    wait_for_lesson_layout(page)
     expect(page.locator("h1")).to_be_visible()
     ids = page.locator("[id]").evaluate_all("(els)=>els.map(e=>e.id)")
     assert len(ids) == len(set(ids))
@@ -105,6 +112,7 @@ def test_week2(page, base):
 
 def test_week3(page, base):
     visit(page, base, 3)
+    wait_for_lesson_layout(page)
     page.locator("#nr-step").click()
     assert val(page,"#nr-k") == 1
     assert val(page,"#nr-delta") == pytest.approx(-.05)
@@ -124,6 +132,7 @@ def test_week3(page, base):
 
 def test_week4(page, base):
     visit(page, base, 4)
+    wait_for_lesson_layout(page)
     page.locator("#fd-step").click()
     assert val(page,"#fd-k") == 1
     assert val(page,"#fd-v2") == pytest.approx(.895385, abs=.00001)
