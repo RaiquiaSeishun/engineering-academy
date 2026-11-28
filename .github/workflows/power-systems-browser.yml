@@ -1,0 +1,36 @@
+name: Power Systems browser tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'power-systems/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/power-systems-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest playwright
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: pytest -v --junitxml=browser-results.xml tests/test_power_systems_browser.py
+        env:
+          EA_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results-${{ matrix.browser }}
+          path: browser-results.xml
