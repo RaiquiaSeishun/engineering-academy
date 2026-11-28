@@ -256,3 +256,33 @@ def test_responsive(page, base, width, week):
     expect(page.locator("[data-quiz]").first.locator("[data-feedback]")).not_to_be_empty()
     page.locator("#theme").click()
     assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2
+
+
+@pytest.mark.parametrize("week", range(1, 9))
+def test_math_rendering(page, base, week):
+    visit(page, base, week)
+    page.wait_for_function("window.MathJax && window.MathJax.startup && window.MathJax.startup.document && document.querySelector('mjx-container')", timeout=30000)
+    page.evaluate("() => window.MathJax.startup.promise")
+    # Open solutions so even equations inside closed details are checked.
+    page.locator("details").evaluate_all("(els) => els.forEach(e => e.open = true)")
+    page.evaluate("() => window.MathJax.typesetPromise()")
+    assert page.locator("mjx-merror, [data-mjx-error]").count() == 0
+    blocks = page.locator(".equation, .matrix")
+    assert blocks.count() > 0
+    for i, b in enumerate(blocks.all()):
+        assert b.locator("mjx-container").count() > 0, f"Week {week}, equation block {i+1} is not rendered"
+    if week >= 5:
+        for i, b in enumerate(page.locator(".formula").all()):
+            assert b.locator("mjx-container").count() > 0, f"Week {week}, formula sheet entry {i+1} is not rendered"
+    assert page.evaluate(r"""() => {
+        const clone = document.querySelector('main').cloneNode(true);
+        clone.querySelectorAll('mjx-container,script,style,code').forEach(e=>e.remove());
+        return !/\\[\[\]()]/.test(clone.textContent);
+    }"""), "Raw LaTeX delimiters remain in lesson"
+    if week in (1, 2):
+        target = "#p3note" if week == 1 else "#ybusout"
+        page.locator("#iline" if week == 1 else "#x12").fill("20" if week == 1 else "0.2")
+        expect(page.locator(target + " mjx-container")).to_be_visible(timeout=15000)
+        assert page.locator("mjx-merror, [data-mjx-error]").count() == 0
+    page.set_viewport_size({"width":390, "height":844})
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 2
