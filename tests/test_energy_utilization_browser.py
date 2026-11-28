@@ -90,7 +90,7 @@ def test_eeu_quizzes_labs_navigation(page, base, lecture):
         assert page.request.get(link.evaluate("(e)=>e.href")).ok
     expect(page.locator("#worked .guided-solution details")).to_have_count(3)
     correct_feedback = experiment.get_attribute("data-correct")
-    if r"\\(" in correct_feedback or r"\\[" in correct_feedback:
+    if r"\(" in correct_feedback or r"\[" in correct_feedback:
         expect(feedback.locator("mjx-container").first).to_be_visible(timeout=15000)
         assert feedback.locator("mjx-merror, [data-mjx-error]").count() == 0
     for form in page.locator(".simulator form").all():
