@@ -250,7 +250,7 @@ def test_responsive(page, base, width, week):
     except Exception:
         pass
     overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
-    assert overflow <= 2, f"Week {week} at {width}px: horizontal page overflow {overflow}px"
+    assert overflow <= 2, f"Week {week} at {width}px: horizontal page overflow {overflow}px; overflowing elements: {page.evaluate('Array.from(document.querySelectorAll("main *")).filter(e=>e.getBoundingClientRect().right>innerWidth+2 && !e.closest(".diagram,.table-wrap,.equation,.matrix,.formula,.toc,.iteration-log")).slice(0,8).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])')}"
     page.locator("[data-quiz]").first.locator("input").first.check()
     page.locator("[data-quiz]").first.locator("[data-check]").click()
     expect(page.locator("[data-quiz]").first.locator("[data-feedback]")).not_to_be_empty()
