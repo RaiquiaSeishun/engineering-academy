@@ -17,6 +17,11 @@ window.SUBJECTS=[
     {id:"kie4028-week-01",title:"Week 1 · Introduction to electrical energy utilization",path:"energy-utilization/lecture-01.html"},
     {id:"kie4028-week-02",title:"Week 2 · Energy Commission, acts, regulations & standards",path:"energy-utilization/lecture-02.html"},
     {id:"kie4028-week-03",title:"Week 3 · Electrical installation: earthing, bonding & protection",path:"energy-utilization/lecture-03.html"},
-    {id:"kie4028-week-04",title:"Week 4 · Electrical installation and electricity consumption costs",path:"energy-utilization/lecture-04.html"}
+    {id:"kie4028-week-04",title:"Week 4 · Electrical installation and electricity consumption costs",path:"energy-utilization/lecture-04.html"},
+    {id:"kie4028-week-05",title:"Lecture 5 · Lighting & illumination",path:"energy-utilization/lecture-05.html"},
+    {id:"kie4028-week-06",title:"Lecture 6 · Design of lighting systems",path:"energy-utilization/lecture-06.html"},
+    {id:"kie4028-week-07",title:"Lecture 7 · Introduction to electric heating",path:"energy-utilization/lecture-07.html"},
+    {id:"kie4028-week-08",title:"Lecture 8 · Types of electric heating: arc, induction & dielectric",path:"energy-utilization/lecture-08.html"},
+    {id:"kie4028-week-09",title:"Lecture 9 · Introduction to traction systems",path:"energy-utilization/lecture-09.html"}
   ]}
 ];
