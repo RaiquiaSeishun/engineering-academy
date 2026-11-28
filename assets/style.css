@@ -109,10 +109,53 @@ code{background:var(--soft);border-radius:4px;padding:1px 4px}
 .formula{overflow-x:auto;overflow-wrap:anywhere}
 .formula mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
 .lesson-content p,.lesson-content li,.quiz,.output{overflow-wrap:anywhere;min-width:0}
-.lesson-content mjx-container:not([display="true"]){max-width:100%;overflow-x:auto;overflow-y:hidden}
+.lesson-content mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
 @media(max-width:850px){.lesson-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.cols-2,.cols-3,.stats,.controls,.formula-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Keep MathJax quiz questions and feedback contained on small screens. */
 .quiz{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .quiz legend,.feedback{max-width:100%;overflow-wrap:anywhere}
+
+/* V2 study components use the same theme and layout as the lectures. */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+.assessment-stack{display:grid;gap:14px;min-width:0}
+.assessment-item{min-width:0;margin:0;border:1px solid var(--border);border-radius:10px;padding:12px 14px 14px;overflow-wrap:anywhere}
+.assessment-item legend{padding:0 .35rem;font-weight:650;max-width:100%}
+.assessment-meta{display:block;font-size:.875rem;color:var(--muted);margin-bottom:.45rem}
+.assessment-fields{display:grid;gap:.5rem}
+.assessment-number,.assessment-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
+.assessment-matrix{grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+.assessment-fields>:is(label,.assessment-field){min-width:0}
+.assessment-fields :is(input[type=text],select){display:block;width:100%;min-width:0;padding:.4rem .5rem;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--border);border-radius:6px}
+.assessment-hints:empty{display:none}
+.assessment-item .feedback{margin-bottom:0}
+.exam-clock{position:sticky;top:76px;z-index:1;width:fit-content;margin:0;padding:.35rem .65rem;color:var(--fg);background:var(--soft);border:1px solid var(--border);border-radius:6px;font-variant-numeric:tabular-nums;font-weight:650}
+.comparison{display:grid;gap:.8rem;margin:1rem 0}
+.comparison>div{display:grid;grid-template-columns:1fr auto;gap:.25rem .5rem}
+[data-bar-fill]{height:.65rem;grid-column:1 / -1;background:var(--accent);border-radius:5px}
+[data-bar-value]{font-variant-numeric:tabular-nums}
+.waveform{margin:1rem 0;padding:.65rem;background:var(--panel);border:1px solid var(--border);border-radius:9px}
+.waveform svg{display:block;width:100%;max-width:550px;margin:auto}
+.waveform svg text{fill:var(--fg);font-size:18px}
+.waveform path{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.waveform .plot-axis{stroke:var(--muted);stroke-width:1}
+.wave-voltage,.voltage-key{--wave:var(--accent)}
+.wave-current,.current-key{--wave:var(--good)}
+.wave-power,.power-key{--wave:var(--bad)}
+.waveform path:not(.plot-axis){stroke:var(--wave)}
+.wave-current{stroke-dasharray:8 5}
+.wave-power{stroke-dasharray:2 5}
+.waveform figcaption{display:flex;flex-wrap:wrap;gap:.25rem .9rem;font-size:.875rem}
+.wave-key{border-bottom:2px solid var(--wave)}
+.current-key{border-bottom-style:dashed}
+.power-key{border-bottom-style:dotted}
+.concept-path li{margin-bottom:.6rem}
+.glossary dt{font-weight:700;margin-top:.8rem}
+.glossary dd{margin:0 0 .6rem}
+.glossary dt:target{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+@media(min-width:851px){.lesson-main:has(#connections) .toc{max-height:calc(100vh - 100px);overflow-y:auto}}

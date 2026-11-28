@@ -1,4 +1,4 @@
-name: Engineering Academy browser tests
+name: Engineering Academy regression tests
 on:
   push:
     branches: [main]
@@ -9,10 +9,20 @@ on:
       - 'index.html'
       - 'tests/**'
       - '.github/workflows/power-systems-browser.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  mathematics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15

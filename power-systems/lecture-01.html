@@ -18,12 +18,12 @@
     <p class="eyebrow">KIE4004 · POWER SYSTEMS · WEEK 01</p>
     <h1>Power-system fundamentals & the per-unit system</h1>
     <p class="lede">Build the physical picture first: how electrical energy travels, how we describe power, and why engineers convert actual quantities into per-unit values before analysing a network.</p>
-    <div class="chips"><span class="chip">Concepts</span><span class="chip">Worked calculations</span><span class="chip">3 interactive tools</span><span class="chip">Exam practice</span></div>
+    <p><a href="#labs">Run the guided experiments</a> · <a href="#quiz">Practise Week 1</a> · <a href="practice.html">Power Systems study centre</a></p>
   </section>
   <div class="lesson-layout">
     <aside class="panel toc" aria-label="Lesson contents">
       <strong>On this page</strong>
-      <a href="#outcomes">Learning outcomes</a><a href="#system">The power system</a><a href="#complex">Complex power</a><a href="#three-phase">Three-phase quantities</a><a href="#per-unit">Per-unit bases</a><a href="#transformer">Transformer referral</a><a href="#labs">Interactive labs</a><a href="#worked">Worked example</a><a href="#quiz">Progressive quiz</a><a href="#exam">Exam practice</a><a href="#formula">Formula sheet</a>
+      <a href="#outcomes">Learning outcomes</a><a href="#system">The power system</a><a href="#complex">Complex power</a><a href="#three-phase">Three-phase quantities</a><a href="#per-unit">Per-unit bases</a><a href="#transformer">Transformer referral</a><a href="#labs">Interactive labs</a><a href="#worked">Worked example</a><a href="#quiz">Progressive quiz</a><a href="#exam">Exam practice</a><a href="#formula">Formula sheet</a><a href="#connections">Concept map &amp; glossary</a>
     </aside>
     <article class="lesson-content">
       <section class="panel" id="outcomes">
@@ -35,6 +35,10 @@
           <li>Calculate base current and base impedance, then convert actual values into per-unit.</li>
           <li>Refer an impedance from one transformer side to the other and explain why its per-unit value is unchanged when bases are consistent.</li>
         </ul>
+        <details><summary>Prerequisites · RMS, phasors and impedance</summary>
+          <p>RMS describes the DC-equivalent heating effect of an AC current in a resistor. A phasor records a sinusoid’s RMS magnitude and phase relative to a reference. In sinusoidal steady state, impedance is the phasor ratio \(Z=V/I\), so it captures both scale and phase shift.</p>
+          <p>For a refresher, see the <a href="glossary.html#rms">RMS and phasor glossary entries</a>. When ready, explain why a 10 A RMS sinusoid and a steady 10 A current produce the same average loss in the same resistor.</p>
+        </details>
         <span class="slide-ref">Source: slides 14–16, 23–30, 44–57</span>
       </section>
 
@@ -58,10 +62,10 @@
           <div class="stat"><strong>Quality</strong><span>Maintain acceptable voltage, frequency and power delivery.</span></div>
           <div class="stat"><strong>Economy</strong><span>Meet demand at low operating cost and with limited environmental impact.</span></div>
         </div>
-        <p>Transmission substations step voltage up or down to suit the network; interconnecting substations tie neighbouring systems together. Distribution substations reduce medium voltage to customer supply levels. The lecture identifies typical Malaysian low-voltage supply as 240 V single-phase or 415 V three-phase at 50 Hz.</p>
-        <div class="callout"><strong>Why transmit at high voltage?</strong>For a given transferred power, a higher voltage means lower current. Since line losses are proportional to <code>I²R</code>, reducing current reduces resistive losses and voltage drop for the same conductor resistance.</div>
+        <p>Transmission substations step voltage up or down to suit the network; interconnecting substations tie neighbouring systems together. Distribution substations reduce medium voltage to customer supply levels. The lecture uses 240 V single-phase and 415 V three-phase at 50 Hz as examples of low-voltage supply.</p>
+        <div class="callout"><strong>Why transmit at high voltage?</strong>For a given transferred power, a higher voltage means lower current. Each phase loses \(I_L^2R\) as heat. By making the current smaller, a voltage step-up reduces that heat and the resistive component of voltage drop. Cable insulation, transformer cost and other network effects also enter the real design decision.</div>
         <h3>Power balance is an operating constraint</h3>
-        <p>At system level, generation must cover demand plus losses:</p>
+        <p>In steady operation, generation must cover demand plus losses. The balance accounts for every sustained destination of the generated power.</p>
         <div class="equation center">\[P_{\mathrm{generation}}=P_{\mathrm{demand}}+P_{\mathrm{losses}}\]</div>
         <p>Demand changes throughout the day, so generation must track it. A sustained generation surplus tends to push frequency upward; a sustained deficit tends to pull frequency downward. This is one reason power-flow and stability studies matter.</p>
         <span class="slide-ref">Source: slides 14–16, 23–25, 28–30</span>
@@ -69,13 +73,14 @@
 
       <section class="panel" id="complex">
         <p class="section-kicker">2 · Power quantities</p><h2>Complex power: why are P and Q different?</h2>
-        <p>In sinusoidal steady state, voltage and current are phasors. Let</p>
+        <p>Two loads can draw the same RMS current while receiving different average power. A heater turns electrical energy into heat. An inductor stores energy in its magnetic field and returns it during the cycle. A generator and its conductors must carry the current in both cases, so we need to describe average energy transfer, exchange with fields and total current demand.</p>
+        <p>For one phase in sinusoidal steady state, represent RMS voltage and current as phasors with angles measured from the same reference.</p>
         <div class="equation center">\[V=|V|\angle\alpha,\qquad I=|I|\angle\beta\]</div>
-        <p>Complex power uses the <strong>conjugate</strong> of current:</p>
+        <p>Complex power uses the <strong>conjugate</strong> of current so it captures the relative phase, \(\phi=\alpha-\beta\). Moving the shared reference changes both angles equally and leaves their difference unchanged.</p>
         <ol class="step-list">
-          <li><strong>Start with the definition.</strong><div class="equation">\[S=VI^*=|V|\angle\alpha\,|I|\angle(-\beta)\]</div></li>
-          <li><strong>Combine magnitudes and angles.</strong><div class="equation">\[S=|V||I|\angle(\alpha-\beta)=|V||I|(\cos\phi+j\sin\phi)\]</div></li>
-          <li><strong>Separate real and imaginary parts.</strong><div class="equation">\[\begin{aligned}S&amp;=P+jQ\\P&amp;=|V||I|\cos\phi\\Q&amp;=|V||I|\sin\phi\end{aligned}\]</div></li>
+          <li><strong>Conjugate the current.</strong> Reversing its angle turns multiplication into a subtraction of phase angles.<div class="equation">\[S=VI^*=|V|\angle\alpha\,|I|\angle(-\beta)\]</div></li>
+          <li><strong>Combine magnitudes and angles.</strong> Multiply the RMS magnitudes to get apparent power, then resolve it at the relative angle.<div class="equation">\[S=|V||I|\angle(\alpha-\beta)=|V||I|(\cos\phi+j\sin\phi)\]</div></li>
+          <li><strong>Separate real and imaginary parts.</strong> The cosine projection gives the cycle average. The signed sine projection measures reactive exchange.<div class="equation">\[\begin{aligned}S&amp;=P+jQ\\P&amp;=|V||I|\cos\phi\\Q&amp;=|V||I|\sin\phi\end{aligned}\]</div></li>
         </ol>
         <div class="cols-3">
           <div class="stat"><strong>P · W</strong><span>Active power: average rate of energy transfer to useful work and losses.</span></div>
@@ -83,7 +88,11 @@
           <div class="stat"><strong>|S| · VA</strong><span>Apparent power: product of RMS voltage and RMS current magnitude.</span></div>
         </div>
         <p>For a load with impedance <code>Z = R + jX</code>, substituting <code>V = IZ</code> gives <code>S = |I|²Z = |I|²R + j|I|²X</code>. The resistance contributes to active power; the reactance contributes to reactive power.</p>
-        <div class="callout warning"><strong>Common sign convention</strong>The lecture's definition is <code>S = VI*</code>. Replacing it with <code>VI</code> loses the correct phase-angle difference and gives the wrong complex-power sign.</div>
+        <div class="callout warning"><strong>Common sign convention</strong>For voltage at 0° and lagging current at −30°, \(VI^*\) gives a +30° angle and positive reactive power. Using \(VI\) would add the angles, giving −30° in this case. The sum would even change if you moved the voltage reference.</div>
+        <details><summary>Deeper question · Can a load return energy during part of each cycle?</summary>
+          <p>Yes. When instantaneous voltage and current have opposite signs, their product is negative and energy returns towards the source. For an ideal inductor the positive and negative areas cancel over a cycle. A mixed load can return energy over part of the cycle while drawing positive average power.</p>
+          <p>Reactive current still heats real conductors. A larger reactive component at fixed active power and voltage increases current and conductor losses.</p>
+        </details>
         <span class="slide-ref">Source: slide 44</span>
       </section>
 
@@ -94,55 +103,118 @@
           <thead><tr><th>Connection</th><th>Line voltage</th><th>Line current</th><th>Three-phase apparent power</th></tr></thead>
           <tbody><tr><td>Star / Y</td><td>V<sub>L</sub> = √3 V<sub>ph</sub></td><td>I<sub>L</sub> = I<sub>ph</sub></td><td rowspan="2">S<sub>3φ</sub> = √3 V<sub>L</sub>I<sub>L</sub></td></tr><tr><td>Delta / Δ</td><td>V<sub>L</sub> = V<sub>ph</sub></td><td>I<sub>L</sub> = √3 I<sub>ph</sub></td></tr></tbody>
         </table></div>
-        <p>For either balanced connection, active power is <code>P = √3 V<sub>L</sub>I<sub>L</sub> cos φ</code>. In the lecture's practical note, a stated three-phase supply voltage is assumed to be line-to-line voltage unless the question says otherwise.</p>
+        <p>For a star load, each line feeds one winding, so line current equals winding current. Voltage between two lines is the vector difference of two phase voltages 120° apart. In delta each winding already spans two lines, and it is the line current that combines two branch currents.</p>
+        <details><summary>Why the line-voltage factor is √3 in star</summary>
+          <p>Apply the cosine rule to the phasor difference. The angle between the phase voltages is 120°, so subtracting the cross term adds one squared phase magnitude.</p>
+          <div class="equation">\[|V_a-V_b|^2=2V_{\mathrm{ph}}^2-2V_{\mathrm{ph}}^2\cos120^\circ=3V_{\mathrm{ph}}^2\]</div>
+        </details>
+        <p>To obtain three-phase active power, sum the three identical phase powers. In star, replace phase voltage with \(V_{LL}/\sqrt{3}\). In delta, replace phase current with \(I_L/\sqrt{3}\). Either substitution cancels one factor of \(\sqrt{3}\) from the factor of three.</p>
+        <div class="equation">\[P=3V_{\mathrm{ph}}I_{\mathrm{ph}}\cos\phi=\sqrt{3}\,V_{LL}I_L\cos\phi\]</div>
+        <p>The lecture treats a stated three-phase supply voltage as line-to-line unless specified otherwise. Using the stated line voltage as a star phase voltage overestimates power by a factor of \(\sqrt{3}\).</p>
         <span class="slide-ref">Source: slides 45–47</span>
       </section>
 
       <section class="panel" id="per-unit">
         <p class="section-kicker">4 · Normalising quantities</p><h2>What does per-unit actually mean?</h2>
-        <p>Per-unit expresses a quantity as a fraction of a chosen base quantity with the same dimensions:</p>
+        <p>A 10 kV drop could be severe on an 11 kV bus and small on a 400 kV bus. To compare how close each voltage is to its intended level, divide by a local reference voltage. This same normalisation lets us compare equipment across voltage levels.</p>
+        <p>Per-unit expresses a quantity as a fraction of a chosen base quantity with the same dimensions.</p>
         <div class="equation center">\[\text{quantity}_{\mathrm{pu}}=\frac{\text{quantity}_{\mathrm{actual}}}{\text{quantity}_{\mathrm{base}}}\]</div>
-        <p>It is a normalised scale, not a new physical unit. For example, 1.05 pu voltage means the actual voltage is 5% above the selected voltage base.</p>
+        <p>The dimensions cancel. For example, 1.05 pu voltage means the actual voltage is 5% above the selected voltage base.</p>
         <h3>Choose bases consistently</h3>
         <p>For a single-phase system:</p>
         <div class="equation">\[\begin{aligned}I_{\mathrm{base}}&amp;=\frac{S_{\mathrm{base}}}{V_{\mathrm{base}}}\\Z_{\mathrm{base}}&amp;=\frac{V_{\mathrm{base}}^2}{S_{\mathrm{base}}}\end{aligned}\]</div>
         <p>For a three-phase system, use total three-phase apparent-power base and line-to-line voltage base:</p>
         <div class="equation">\[\begin{aligned}I_{\mathrm{base}}&amp;=\frac{S_{\mathrm{base},3\phi}}{\sqrt{3}\,V_{\mathrm{base},LL}}\\Z_{\mathrm{base}}&amp;=\frac{V_{\mathrm{base},LL}^2}{S_{\mathrm{base},3\phi}}\end{aligned}\]</div>
+        <p>Use the apparent-power equation to get a current base. Then use Ohm’s law on one phase: divide the base phase voltage \(V_{\mathrm{base},LL}/\sqrt{3}\) by line base current. The two factors of \(\sqrt{3}\) cancel, giving \(V_{\mathrm{base},LL}^2/S_{\mathrm{base},3\phi}\). This cancellation depends on using matching voltage and power conventions.</p>
         <p>The same three-phase per-unit value is obtained using the equivalent per-phase bases, provided the bases are converted consistently. The lecture's example shows 0.90 pu in both representations.</p>
         <h3>Changing the base</h3>
-        <p>Actual impedance does not change when the chosen base changes. Only its numerical per-unit representation changes:</p>
+        <p>Keep the physical impedance in ohms fixed. Multiply by the old base impedance to recover that value, then divide by the new base impedance to express it on the new scale. Substituting both impedance bases gives the conversion.</p>
         <div class="equation center">\[Z_{\mathrm{pu,new}}=Z_{\mathrm{pu,old}}\left(\frac{S_{\mathrm{new}}}{S_{\mathrm{old}}}\right)\left(\frac{V_{\mathrm{old}}}{V_{\mathrm{new}}}\right)^2\]</div>
-        <div class="callout"><strong>Voltage-base rule across transformers</strong>Choose a power base for the system, choose one voltage base at a point, then propagate the other voltage bases using transformer turns ratios. Voltage bases on opposite sides of a transformer are not independent choices.</div>
+        <div class="callout"><strong>Voltage-base rule across transformers</strong>Choose a power base for the system, choose one voltage base at a point, then propagate the other voltage bases using transformer turns ratios. This gives both voltage bases the same ratio as the actual voltages through the ideal transformer.</div>
         <span class="slide-ref">Source: slides 48–53</span>
       </section>
 
       <section class="panel" id="transformer">
         <p class="section-kicker">5 · Transformer impedance</p><h2>Referred impedance is an equivalent representation</h2>
-        <p>A transformer's winding resistance and leakage reactance are physical effects. In the equivalent circuit, an impedance can be referred to either winding. If the voltage ratio is <code>a = V<sub>HV</sub>/V<sub>LV</sub></code>, then</p>
+        <p>A transformer's winding resistance and leakage reactance are physical effects. In the equivalent circuit, an impedance can be referred to either winding. An engineer standing at either side needs an equivalent voltage–current relationship for the winding effects as seen from those terminals.</p>
+        <p>Let \(a=V_{\mathrm{HV}}/V_{\mathrm{LV}}\). From the high-voltage side, an ideal transformer scales a voltage by \(a\) and its current by \(1/a\). Dividing the larger voltage by the smaller current gives an impedance scale of \(a/(1/a)=a^2\). To go the other way, divide by the same factor.</p>
         <div class="equation center">\[Z_{\mathrm{HV}}=a^2Z_{\mathrm{LV}},\qquad Z_{\mathrm{LV}}=\frac{Z_{\mathrm{HV}}}{a^2}\]</div>
-        <p>This is not a physical resistor or inductor moving through the transformer. It is the impedance that would produce the same terminal voltage-current relationship when viewed from the other side.</p>
         <p>With a common power base and voltage bases that follow the transformer ratio, the transformer's per-unit impedance is the same on either side. This is one of the main reasons per-unit is useful in multi-voltage networks.</p>
+        <details><summary>Deeper question · What if the voltage bases use the same number?</summary>
+          <p>At a 1:4 transformer, referral multiplies the ohms by 16. Setting both voltage bases to 110 V on the same power base would leave both base impedances equal. The high-side per-unit reactance would then be 16 times larger. Matching the bases to the ratio restores the cancellation.</p>
+        </details>
         <span class="slide-ref">Source: slides 55–57</span>
       </section>
 
       <section class="panel" id="labs">
         <p class="section-kicker">Interactive laboratory</p><h2>Experiment with the quantities</h2>
-        <div class="simulator">
-          <h3>Balanced three-phase power calculator</h3>
-          <p class="muted">Change the line voltage, line current and power factor. Assume a balanced system and a lagging power factor.</p>
+        <form class="simulator" id="transmission-lab" data-guided-sequence>
+          <h3>How much heating does a voltage step-up avoid?</h3>
+          <p>Compare two balanced three-phase lines supplying the same load. The model holds receiving-end active power, power factor (0.8 lagging) and resistance per phase constant within each comparison. It models copper loss only and omits reactance, transformer losses and voltage regulation.</p>
+          <div data-stage data-next-label="Measure line current">
+            <h4 tabindex="-1">Predict</h4>
+            <p>The reference line is at 33 kV. If you double the voltage to 66 kV, what happens to total copper loss?</p>
+            <div class="control"><label for="loss-prediction">Prediction</label>
+              <select id="loss-prediction" data-prediction><option value="">Choose a prediction</option><option value="half">It halves</option><option value="quarter">It falls to one quarter</option><option value="same">It stays the same</option><option value="double">It doubles</option></select>
+            </div>
+          </div>
+          <div data-stage hidden data-next-label="Compare copper loss">
+            <h4 tabindex="-1">Observe line current</h4>
+            <p>Change the comparison voltage, then see how the current changes at fixed power. Change load or resistance to test which quantities affect current in this model.</p>
+            <div class="controls">
+              <div class="control"><label for="trans-kv">Comparison line voltage (kV) <output for="trans-kv" id="trans-kv-value"></output></label><input id="trans-kv" type="range" min="33" max="132" step="1" value="66"></div>
+              <div class="control"><label for="trans-mw">Delivered active power (MW) <output for="trans-mw" id="trans-mw-value"></output></label><input id="trans-mw" type="range" min="5" max="20" step="1" value="15"></div>
+              <div class="control"><label for="trans-r">Resistance per phase (Ω) <output for="trans-r" id="trans-r-value"></output></label><input id="trans-r" type="range" min="1" max="6" step="0.5" value="4"></div>
+            </div>
+            <div class="comparison" role="group" aria-label="Line current comparison">
+              <div data-bar="i-reference"><span>Reference at 33 kV</span><span data-bar-value></span><span aria-hidden="true" data-bar-fill></span></div>
+              <div data-bar="i-comparison"><span>Comparison line</span><span data-bar-value></span><span aria-hidden="true" data-bar-fill></span></div>
+            </div>
+          </div>
+          <div data-stage hidden>
+            <h4 tabindex="-1">Explain copper loss</h4>
+            <div class="comparison" role="group" aria-label="Total copper loss comparison">
+              <div data-bar="loss-reference"><span>Reference at 33 kV</span><span data-bar-value></span><span aria-hidden="true" data-bar-fill></span></div>
+              <div data-bar="loss-comparison"><span>Comparison line</span><span data-bar-value></span><span aria-hidden="true" data-bar-fill></span></div>
+            </div>
+            <p id="trans-explanation"></p>
+            <p>Try explaining why changing resistance affects loss directly, while changing voltage affects loss through the square of the current.</p>
+            <button type="button" data-previous>Adjust comparison inputs</button>
+          </div>
+          <p class="muted" data-stage-status></p>
+          <div class="btn-row"><button type="button" data-next hidden>Next step</button><button type="reset" data-reset hidden>Reset experiment</button></div>
+          <noscript><p>Use the balanced three-phase power relationship and sum the resistive loss in the three phases to compare the cases by hand.</p></noscript>
+        </form>
+        <form class="simulator" id="wave-lab">
+          <h3>When does an AC load return energy?</h3>
+          <p>Compare an in-phase load with current that leads or lags voltage. Predict what happens to the negative portions of instantaneous power as power factor approaches 1.</p>
+          <p class="muted">Balanced sinusoidal steady state. The traces represent one phase, scaled by voltage and current peaks and per-phase apparent power. The readouts give three-phase total power.</p>
           <div class="controls">
             <div class="control"><label for="vline">Line-to-line voltage (V)</label><input id="vline" type="number" min="1" step="1" value="415"></div>
             <div class="control"><label for="iline">Line current (A)</label><input id="iline" type="number" min="0" step="0.1" value="12"></div>
             <div class="control"><label for="pf">Power factor (0–1)</label><input id="pf" type="number" min="0" max="1" step="0.01" value="0.85"></div>
+            <div class="control"><label for="phase-direction">Current relative to voltage</label><select id="phase-direction"><option value="lag">Lagging</option><option value="lead">Leading</option></select></div>
           </div>
+          <figure class="waveform" id="wave-figure" hidden>
+            <svg viewBox="0 0 520 235" role="img" aria-label="Voltage, current and instantaneous power over one AC cycle" aria-describedby="wave-description">
+              <path class="plot-axis" d="M48 20 V180 H496 M48 100 H496 M272 20 V180"/>
+              <text x="12" y="31">+2</text><text x="18" y="105">0</text><text x="12" y="179">−2</text>
+              <text x="48" y="201">0</text><text x="253" y="201">180°</text><text x="460" y="201">360°</text>
+              <text x="206" y="225">Electrical angle</text>
+              <path data-wave="voltage" class="wave-voltage"/><path data-wave="current" class="wave-current"/><path data-wave="power" class="wave-power"/>
+            </svg>
+            <figcaption><span class="wave-key voltage-key">Voltage</span><span class="wave-key current-key">Current (dashed)</span><span class="wave-key power-key">Instantaneous power (dotted)</span></figcaption>
+            <p id="wave-description"></p>
+          </figure>
           <div class="stats" style="margin-top:12px">
             <div class="output"><small>Apparent power</small><strong id="s3out">8.63 kVA</strong></div>
             <div class="output"><small>Active power</small><strong id="p3out">7.33 kW</strong></div>
             <div class="output"><small>Reactive power</small><strong id="q3out">4.54 kVAr</strong></div>
           </div>
-          <div class="equation" id="p3note" aria-live="polite">\[S=\sqrt{3}V_{LL}I_L,\quad P=S\,\mathrm{pf},\quad Q=S\sin(\cos^{-1}(\mathrm{pf}))\]</div>
-        </div>
-        <div class="simulator">
+          <div class="equation" id="p3note" aria-live="polite">\[|S|=\sqrt{3}V_{LL}I_L,\quad P=|S|\,\mathrm{pf},\quad Q=|S|\sin\phi\]</div>
+          <button type="reset">Reset waveform</button>
+        </form>
+        <form class="simulator" id="referral-lab">
           <h3>Refer the same transformer impedance to either side</h3>
           <p class="muted">The low-side leakage reactance is the physical/model value supplied. The high-side value is its equivalent when referred through the ideal turns ratio.</p>
           <div class="controls">
@@ -158,8 +230,9 @@
             <div class="output"><small>Per-unit on either side</small><strong id="puout">0.01240 pu</strong></div>
           </div>
           <p id="txnote" class="muted" aria-live="polite">Both sides give the same per-unit reactance when the power base and corresponding voltage bases are consistent.</p>
-        </div>
-        <div class="simulator">
+          <button type="reset">Reset transformer</button>
+        </form>
+        <form class="simulator" id="base-lab">
           <h3>Change-of-base calculator</h3>
           <div class="controls">
             <div class="control"><label for="zold">Old impedance (pu)</label><input id="zold" type="number" step="0.001" value="0.12"></div>
@@ -169,24 +242,40 @@
             <div class="control"><label for="vnew">New voltage base (kV)</label><input id="vnew" type="number" min="0.001" value="11"></div>
           </div>
           <div class="output" style="margin-top:12px"><small>New per-unit impedance</small><strong id="znewout">0.24000 pu</strong></div>
-        </div>
+          <p>Double the power base while leaving voltage unchanged. Explain why the per-unit value doubles even though the impedance in ohms stays fixed.</p>
+          <button type="reset">Reset bases</button>
+        </form>
       </section>
 
       <section class="panel" id="worked">
         <p class="section-kicker">Worked example · Slide 57</p><h2>Transformer leakage reactance in per-unit</h2>
         <p>A single-phase transformer is rated 110/440 V, 2.5 kVA. Its leakage reactance referred to the low-voltage side is 0.06 Ω. Find the per-unit reactance.</p>
-        <details class="worked"><summary>Reveal the complete solution</summary>
+        <p>Try it on paper first. Choose the two bases you need and estimate whether the per-unit reactance should be above or below 0.1 pu.</p>
+        <details class="worked" data-worked-steps><summary>Open the worked steps</summary>
           <ol class="step-list">
-            <li><strong>Find the low-side base impedance.</strong><div class="equation">\[\begin{aligned}Z_{\mathrm{base,LV}}&amp;=\frac{V_{\mathrm{base,LV}}^2}{S_{\mathrm{base}}}\\&amp;=\frac{110^2}{2500}=4.84\ \Omega\end{aligned}\]</div></li>
-            <li><strong>Divide actual impedance by base impedance.</strong><div class="equation">\[X_{\mathrm{pu}}=\frac{0.06}{4.84}=0.0123967\approx0.0124\ \mathrm{pu}\]</div></li>
-            <li><strong>Check from the high-voltage side.</strong><div class="equation">\[\begin{aligned}X_{\mathrm{HV}}&amp;=0.06\left(\frac{440}{110}\right)^2=0.96\ \Omega\\Z_{\mathrm{base,HV}}&amp;=\frac{440^2}{2500}=77.44\ \Omega\\X_{\mathrm{pu,HV}}&amp;=\frac{0.96}{77.44}=0.0123967\approx0.0124\ \mathrm{pu}\end{aligned}\]</div></li>
+            <li data-worked-step tabindex="-1"><strong>Find the low-side base impedance.</strong> The reactance is given on the low side, so use that side’s voltage. Convert kVA to VA to obtain ohms.
+              <div class="equation">\[\begin{aligned}Z_{\mathrm{base,LV}}&amp;=\frac{V_{\mathrm{base,LV}}^2}{S_{\mathrm{base}}}\\&amp;=\frac{110^2}{2500}=4.84\ \Omega\end{aligned}\]</div>
+            </li>
+            <li data-worked-step tabindex="-1"><strong>Compare the actual reactance with its base.</strong> Dividing values in ohms gives a dimensionless fraction of base impedance.
+              <div class="equation">\[X_{\mathrm{pu}}=\frac{0.06}{4.84}=0.0123967\approx0.0124\ \mathrm{pu}\]</div>
+            </li>
+            <li data-worked-step tabindex="-1"><strong>Check from the high-voltage side.</strong> Refer the reactance and recompute the base there. Both values should grow by the same factor.
+              <div class="equation">\[\begin{aligned}X_{\mathrm{HV}}&amp;=0.06\left(\frac{440}{110}\right)^2=0.96\ \Omega\\Z_{\mathrm{base,HV}}&amp;=\frac{440^2}{2500}=77.44\ \Omega\\X_{\mathrm{pu,HV}}&amp;=\frac{0.96}{77.44}=0.0123967\approx0.0124\ \mathrm{pu}\end{aligned}\]</div>
+            </li>
+            <li data-worked-step tabindex="-1"><strong>Check the units, magnitude and meaning.</strong> Voltage squared divided by VA is V/A, or ohms. Multiplying 0.0124 by 4.84 Ω recovers about 0.0600 Ω. At rated current this reactance corresponds to a series voltage-drop phasor of 1.24% of rated voltage in magnitude. Both voltage sides describe the same leakage effect.</li>
           </ol>
-          <div class="callout good"><strong>Check passes</strong>The ohmic value changes from 0.06 Ω to 0.96 Ω, but the per-unit value is unchanged because the base impedance changes by the same squared voltage ratio.</div>
+          <div class="btn-row"><button type="button" data-reveal-step hidden>Reveal step</button><button type="button" data-reset-steps hidden>Hide all steps</button></div>
         </details>
       </section>
 
       <section class="panel" id="quiz">
         <p class="section-kicker">Progressive retrieval practice</p><h2>Check your understanding</h2>
+        <p>Work through recall, conceptual reasoning, calculation and exam-style items. Your first submitted response is recorded for topic review. Hints are available when you get stuck.</p>
+        <div class="assessment-stack" data-power-practice></div>
+        <div class="btn-row"><button type="button" data-new-practice hidden>Start a fresh practice set</button></div>
+        <p role="status" data-evidence-notice></p>
+        <p><a href="practice.html#revision">See your topic mastery and review schedule</a></p>
+        <h3>Quick recap</h3>
         <div class="quiz-list">
           <div class="quiz" data-quiz data-answer="b" data-correct="Correct. Per-unit is actual quantity divided by a base quantity of the same dimensions." data-explain="Not quite. Divide the actual quantity by its corresponding base quantity.">
             <p>1 · What does 0.90 pu voltage mean?</p><div class="options">
@@ -221,6 +310,7 @@
 
       <section class="panel" id="exam">
         <p class="section-kicker">Exam-style practice</p><h2>Try this without looking at the solution</h2>
+        <p><a href="practice.html#assessments">Open the cumulative quiz or timed Power Systems mock exam</a>.</p>
         <p>A balanced three-phase load is supplied at 415 V line-to-line, draws 18 A line current and operates at 0.8 lagging power factor. Determine its apparent, active and reactive power.</p>
         <details><summary>Reveal marking-style solution</summary>
           <div class="equation">\[\begin{aligned}S&amp;=\sqrt{3}(415)(18)=12\,938.4\ \mathrm{VA}\approx12.94\ \mathrm{kVA}\\P&amp;=S(0.8)=10.35\ \mathrm{kW}\\Q&amp;=S\sqrt{1-0.8^2}=7.76\ \mathrm{kVAr}\end{aligned}\]</div>
@@ -252,57 +342,26 @@
         <p class="source-list">Lecture source: <em>L1 Introduction to Power System</em>, slides 14–16, 23–30 and 44–57. Explanations and practice questions are original; the transformer numerical example follows slide 57 with the high-side base evaluated as 77.44 Ω before rounding.</p>
       </section>
 
+      <section class="panel" id="connections">
+        <h2>Concept map</h2>
+        <p>Each row connects the physical idea to a calculation and a place where you will use it again.</p>
+        <ol class="concept-path">
+          <li><a href="glossary.html#rms">RMS and phasors</a> establish voltage and current magnitudes and their phase difference. Use them to form <a href="#complex">complex power</a>, then see how <a href="../energy-utilization/lecture-04.html#power">power factor affects installation current</a>.</li>
+          <li><a href="#three-phase">Balanced three-phase quantities</a> connect line measurements to one-phase models. They let you predict <a href="#labs">transmission current and loss</a>, with a related example in <a href="../energy-utilization/lecture-09.html#power">traction electrification</a>.</li>
+          <li><a href="#per-unit">Common power and voltage bases</a> enable consistent <a href="#transformer">transformer referral</a>. Next, combine impedances and admittances on those bases to <a href="lecture-02.html#ybus">build a network matrix</a>.</li>
+        </ol>
+        <p><a href="glossary.html">Browse the Power Systems glossary</a></p>
+      </section>
+
       <div class="lesson-nav"><a href="../index.html">← Subject catalogue</a><a href="lecture-02.html">Next: Week 2 · Network matrix →</a></div>
       <button id="complete" data-lesson="kie4004-week-01" type="button">Mark lesson complete</button>
-      <footer>Engineering Academy · KIE4004 Power Systems · Completion is stored locally in this browser.</footer>
+      <footer>Engineering Academy · KIE4004 Power Systems · Lecture completion records reading progress. Practice and exam results provide separate mastery evidence in this browser.</footer>
     </article>
   </div>
 </main>
 <script src="../assets/app.js"></script>
 <script src="../assets/lesson.js"></script>
-<script>
-(() => {
-  const get = id => Number(document.getElementById(id).value);
-  const put = (id, value) => { document.getElementById(id).textContent = value; };
-  const putMath = (id, tex) => {
-    const element = document.getElementById(id);
-    if (!element) return;
-    if (window.MathJax?.typesetClear) window.MathJax.typesetClear([element]);
-    element.innerHTML = "\\[" + tex.replace(/&/g, "&amp;") + "\\]";
-    if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([element]);
-  };
-  function threePhase() {
-    const v=get("vline"), i=get("iline"), pf=get("pf");
-    if (!(v>0 && i>=0 && pf>=0 && pf<=1)) { put("p3note","Enter V > 0, I ≥ 0 and a power factor between 0 and 1."); return; }
-    const s=Math.sqrt(3)*v*i, p=s*pf, q=s*Math.sqrt(Math.max(0,1-pf*pf));
-    put("s3out",(s/1000).toFixed(2)+" kVA"); put("p3out",(p/1000).toFixed(2)+" kW"); put("q3out",(q/1000).toFixed(2)+" kVAr");
-    putMath("p3note",
-      "\\begin{aligned}" +
-      "S &= \\sqrt{3}\\,V_{LL}I_L = \\sqrt{3}\\times " + v + "\\times " + i +
-      " = " + s.toFixed(1) + "\\,\\mathrm{VA} = " + (s/1000).toFixed(2) + "\\,\\mathrm{kVA} \\\\" +
-      "P &= S\\times \\mathrm{pf} = " + (p/1000).toFixed(2) + "\\,\\mathrm{kW} \\\\" +
-      "Q &= S\\sin(\\cos^{-1}(\\mathrm{pf})) = " + (q/1000).toFixed(2) + "\\,\\mathrm{kVAr}" +
-      "\\end{aligned}"
-    );
-  }
-  function transformer() {
-    const vlv=get("vlv"), vhv=get("vhv"), xlv=get("xlv"), skva=get("sbase");
-    if (!(vlv>0 && vhv>0 && xlv>0 && skva>0)) { put("txnote","All four inputs must be positive."); return; }
-    const s=skva*1000, xhv=xlv*Math.pow(vhv/vlv,2), zlv=vlv*vlv/s, zhv=vhv*vhv/s;
-    const pulv=xlv/zlv, puhv=xhv/zhv;
-    put("xhvout",xhv.toFixed(4)+" Ω"); put("zlvout",zlv.toFixed(3)+" Ω"); put("zhvout",zhv.toFixed(3)+" Ω"); put("puout",pulv.toFixed(5)+" pu");
-    put("txnote","LV pu = "+pulv.toFixed(6)+"; HV pu = "+puhv.toFixed(6)+". Small differences in the last digit are rounding only.");
-  }
-  function changeBase() {
-    const z=get("zold"), so=get("sold"), sn=get("snew"), vo=get("vold"), vn=get("vnew");
-    if (!(so>0 && sn>0 && vo>0 && vn>0)) { put("znewout","Check positive base values"); return; }
-    const out=z*(sn/so)*Math.pow(vo/vn,2);
-    put("znewout",out.toFixed(5)+" pu");
-  }
-  ["vline","iline","pf"].forEach(id=>document.getElementById(id).addEventListener("input",threePhase));
-  ["vlv","vhv","xlv","sbase"].forEach(id=>document.getElementById(id).addEventListener("input",transformer));
-  ["zold","sold","snew","vold","vnew"].forEach(id=>document.getElementById(id).addEventListener("input",changeBase));
-  threePhase(); transformer(); changeBase();
-})();
-</script>
-</body></html>
+<script type="module" src="../assets/power-week1.mjs"></script>
+<script type="module" src="../assets/power-study.mjs"></script>
+</body>
+</html>
